@@ -11,6 +11,7 @@
   <link id="appleTouchIconLink" rel="apple-touch-icon" />
   <link id="manifestLink" rel="manifest" />
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -213,6 +214,42 @@
         </div>
 
         <form id="chatForm" class="flex items-center gap-2">
+          <input
+            id="cameraImageInput"
+            type="file"
+            accept="image/*"
+            capture="environment"
+            class="hidden"
+          />
+          <input
+            id="galleryImageInput"
+            type="file"
+            accept="image/*"
+            class="hidden"
+          />
+          <button
+            id="cameraBtn"
+            type="button"
+            title="ถ่ายภาพเพื่อแปลภาษา"
+            aria-label="ถ่ายภาพเพื่อแปลภาษา"
+            class="p-2.5 rounded-2xl theme-control border-2 text-white shrink-0 cursor-pointer"
+          >
+            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+          </button>
+          <button
+            id="imageFileBtn"
+            type="button"
+            title="เลือกไฟล์ภาพเพื่อแปลภาษา"
+            aria-label="เลือกไฟล์ภาพเพื่อแปลภาษา"
+            class="p-2.5 rounded-2xl theme-control border-2 text-white shrink-0 cursor-pointer"
+          >
+            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+            </svg>
+          </button>
           <input
             id="chatInput"
             type="text"
@@ -488,6 +525,10 @@
     const toggleModeBtn = document.getElementById("toggleModeBtn");
     const chatForm = document.getElementById("chatForm");
     const chatInput = document.getElementById("chatInput");
+    const cameraBtn = document.getElementById("cameraBtn");
+    const imageFileBtn = document.getElementById("imageFileBtn");
+    const cameraImageInput = document.getElementById("cameraImageInput");
+    const galleryImageInput = document.getElementById("galleryImageInput");
     const clearBtn = document.getElementById("clearBtn");
 
     function getLangInfo() {
@@ -793,6 +834,101 @@
       renderChat();
     }
 
+    function getOcrLangCode(dir) {
+      if (dir === "th-to-foreign") return "tha";
+      const map = {
+        en: "eng",
+        ja: "jpn",
+        ko: "kor",
+        zh: "chi_sim",
+        "zh-TW": "chi_tra",
+        vi: "vie",
+        id: "ind",
+        ms: "msa",
+        hi: "hin",
+        ar: "ara",
+        ru: "rus",
+        de: "deu",
+        fr: "fra",
+        es: "spa",
+        pt: "por",
+        it: "ita",
+        nl: "nld",
+        tr: "tur",
+        pl: "pol",
+        sv: "swe",
+        da: "dan",
+        fi: "fin",
+        no: "nor",
+        el: "ell",
+        he: "heb",
+        tl: "tgl",
+        km: "khm",
+        lo: "lao",
+        my: "mya"
+      };
+      return map[partnerLang] || "eng";
+    }
+
+    async function extractTextFromImage(file, dir) {
+      if (!window.Tesseract || typeof window.Tesseract.recognize !== "function") {
+        throw new Error("OCR_UNAVAILABLE");
+      }
+      const primaryLang = getOcrLangCode(dir);
+      const langParam = primaryLang === "eng" ? "eng" : `${primaryLang}+eng`;
+      try {
+        const result = await window.Tesseract.recognize(file, langParam);
+        return String(result?.data?.text || "").replace(/\s+/g, " ").trim();
+      } catch (_) {
+        const fallbackRes = await window.Tesseract.recognize(file, "eng");
+        return String(fallbackRes?.data?.text || "").replace(/\s+/g, " ").trim();
+      }
+    }
+
+    async function handleImageTranslate(file) {
+      if (!file || isSending) return;
+      isSending = true;
+      statusNotice = "กำลังอ่านข้อความจากรูปภาพ...";
+      renderChat();
+
+      const currentDir = direction;
+      const langInfo = getLangInfo();
+      const canSpeak = currentDir === "th-to-foreign";
+      const speakLang = canSpeak ? langInfo.voiceLang : null;
+      const sender = currentDir === "th-to-foreign" ? "me" : "partner";
+
+      try {
+        const extracted = await extractTextFromImage(file, currentDir);
+        if (!extracted) {
+          statusNotice = "ไม่พบข้อความที่ชัดเจนในรูปภาพ ลองถ่ายให้ชัดขึ้นหรือเลือกรูปอื่นครับ";
+          isSending = false;
+          renderChat();
+          return;
+        }
+
+        statusNotice = "";
+        messages.push({
+          sender,
+          original: extracted,
+          translated: "กำลังแปล...",
+          speakLang,
+          canSpeak
+        });
+        renderChat();
+
+        const msgIdx = messages.length - 1;
+        const translated = await translateText(extracted, currentDir);
+        if (messages[msgIdx]) {
+          messages[msgIdx].translated = translated;
+        }
+      } catch (_) {
+        statusNotice = "ไม่สามารถอ่านข้อความจากรูปภาพได้ในขณะนี้ (ต้องใช้อินเทอร์เน็ตเพื่อโหลดชุดภาษา OCR)";
+      } finally {
+        isSending = false;
+        renderChat();
+      }
+    }
+
     if (chatBox) {
       chatBox.addEventListener("click", (e) => {
         const btn = e.target.closest("[data-speak-index]");
@@ -901,6 +1037,30 @@
         handleSend(chatInput.value);
       }
     });
+
+    if (cameraBtn && cameraImageInput) {
+      cameraBtn.addEventListener("click", () => {
+        closeSettingsMenu();
+        cameraImageInput.click();
+      });
+      cameraImageInput.addEventListener("change", (e) => {
+        const file = e.target.files && e.target.files[0];
+        cameraImageInput.value = "";
+        if (file) handleImageTranslate(file);
+      });
+    }
+
+    if (imageFileBtn && galleryImageInput) {
+      imageFileBtn.addEventListener("click", () => {
+        closeSettingsMenu();
+        galleryImageInput.click();
+      });
+      galleryImageInput.addEventListener("change", (e) => {
+        const file = e.target.files && e.target.files[0];
+        galleryImageInput.value = "";
+        if (file) handleImageTranslate(file);
+      });
+    }
 
     clearBtn.addEventListener("click", clearAllData);
     window.addEventListener("pagehide", clearAllData);
