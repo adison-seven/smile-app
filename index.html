@@ -200,20 +200,6 @@
       <!-- กล่องข้อความแชท -->
       <main id="chatBox" class="flex-1 overflow-y-auto p-3 sm:p-4 space-y-3"></main>
 
-      <!-- แถบปุ่มพูด -->
-      <div class="px-3 sm:px-4 py-2.5 theme-panel border-t flex items-center justify-center">
-        <button
-          id="micBtn"
-          type="button"
-          class="w-full max-w-sm py-2.5 px-4 rounded-2xl theme-control border-2 text-white font-bold text-sm sm:text-base inline-flex items-center justify-center gap-2 cursor-pointer transition-colors"
-        >
-          <svg class="w-5 h-5 text-white shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" />
-          </svg>
-          <span id="micBtnLabel">พูด</span>
-        </button>
-      </div>
-
       <!-- ส่วนพิมพ์ข้อความและสลับโหมด -->
       <footer class="p-3 sm:p-4 header-footer-ocean border-t space-y-2.5">
         <div class="flex items-center justify-between gap-2">
@@ -249,23 +235,16 @@
     const GEMINI_API_KEY = "";
     const GEMINI_MODEL = "gemini-2.5-flash";
 
-    // สร้างไอคอน SMILE สีน้ำเงินโค้งมนพร้อมเส้นรอยยิ้มสีส้มบนพื้นสีขาวตามภาพที่แนบมา
     const SMILE_ICON_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
       <rect width="512" height="512" rx="112" fill="#ffffff"/>
       <g fill="none" stroke="#1e40af" stroke-width="26" stroke-linecap="round" stroke-linejoin="round">
-        <!-- S -->
         <path d="M126 196c0-18-14-30-34-30s-34 11-34 26c0 17 16 23 35 28 21 5 35 12 35 30 0 18-16 30-37 30-22 0-36-11-36-28"/>
-        <!-- M -->
         <path d="M164 282V168l40 62 40-62v114"/>
-        <!-- I -->
         <path d="M286 168v114"/>
-        <!-- L -->
         <path d="M328 168v114h54"/>
-        <!-- E -->
         <path d="M454 168h-44v114h44"/>
         <path d="M410 222h36"/>
       </g>
-      <!-- รอยยิ้มสีส้ม -->
       <path d="M132 324c38 38 210 38 248 0" fill="none" stroke="#f59e0b" stroke-width="18" stroke-linecap="round"/>
       <path d="M124 313l10 13 14-8" fill="none" stroke="#f59e0b" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
       <path d="M388 313l-10 13-14-8" fill="none" stroke="#f59e0b" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
@@ -323,12 +302,7 @@
     ];
 
     const LANG_CONFIG = {
-      en: {
-        label: "อังกฤษ",
-        englishName: "English",
-        voiceLang: "en-US",
-        phrases: DEFAULT_PHRASES
-      },
+      en: { label: "อังกฤษ", englishName: "English", voiceLang: "en-US", phrases: DEFAULT_PHRASES },
       ja: {
         label: "ญี่ปุ่น",
         englishName: "Japanese",
@@ -385,48 +359,13 @@
           { th: "ฝันดีนะ", foreign: "晚安" }
         ]
       },
-      vi: {
-        label: "เวียดนาม",
-        englishName: "Vietnamese",
-        voiceLang: "vi-VN",
-        phrases: DEFAULT_PHRASES
-      },
-      id: {
-        label: "อินโดนีเซีย",
-        englishName: "Indonesian",
-        voiceLang: "id-ID",
-        phrases: DEFAULT_PHRASES
-      },
-      ms: {
-        label: "มาเลย์",
-        englishName: "Malay",
-        voiceLang: "ms-MY",
-        phrases: DEFAULT_PHRASES
-      },
-      hi: {
-        label: "ฮินดี",
-        englishName: "Hindi",
-        voiceLang: "hi-IN",
-        phrases: DEFAULT_PHRASES
-      },
-      ar: {
-        label: "อาหรับ",
-        englishName: "Arabic",
-        voiceLang: "ar-SA",
-        phrases: DEFAULT_PHRASES
-      },
-      ru: {
-        label: "รัสเซีย",
-        englishName: "Russian",
-        voiceLang: "ru-RU",
-        phrases: DEFAULT_PHRASES
-      },
-      de: {
-        label: "เยอรมัน",
-        englishName: "German",
-        voiceLang: "de-DE",
-        phrases: DEFAULT_PHRASES
-      },
+      vi: { label: "เวียดนาม", englishName: "Vietnamese", voiceLang: "vi-VN", phrases: DEFAULT_PHRASES },
+      id: { label: "อินโดนีเซีย", englishName: "Indonesian", voiceLang: "id-ID", phrases: DEFAULT_PHRASES },
+      ms: { label: "มาเลย์", englishName: "Malay", voiceLang: "ms-MY", phrases: DEFAULT_PHRASES },
+      hi: { label: "ฮินดี", englishName: "Hindi", voiceLang: "hi-IN", phrases: DEFAULT_PHRASES },
+      ar: { label: "อาหรับ", englishName: "Arabic", voiceLang: "ar-SA", phrases: DEFAULT_PHRASES },
+      ru: { label: "รัสเซีย", englishName: "Russian", voiceLang: "ru-RU", phrases: DEFAULT_PHRASES },
+      de: { label: "เยอรมัน", englishName: "German", voiceLang: "de-DE", phrases: DEFAULT_PHRASES },
       fr: {
         label: "ฝรั่งเศส",
         englishName: "French",
@@ -455,241 +394,86 @@
           { th: "ฝันดีนะ", foreign: "Buenas noches" }
         ]
       },
-      pt: {
-        label: "โปรตุเกส",
-        englishName: "Portuguese",
-        voiceLang: "pt-PT",
-        phrases: DEFAULT_PHRASES
-      },
-      it: {
-        label: "อิตาลี",
-        englishName: "Italian",
-        voiceLang: "it-IT",
-        phrases: DEFAULT_PHRASES
-      },
-      nl: {
-        label: "ดัตช์",
-        englishName: "Dutch",
-        voiceLang: "nl-NL",
-        phrases: DEFAULT_PHRASES
-      },
-      tr: {
-        label: "ตุรกี",
-        englishName: "Turkish",
-        voiceLang: "tr-TR",
-        phrases: DEFAULT_PHRASES
-      },
-      pl: {
-        label: "โปแลนด์",
-        englishName: "Polish",
-        voiceLang: "pl-PL",
-        phrases: DEFAULT_PHRASES
-      },
-      sv: {
-        label: "สวีเดน",
-        englishName: "Swedish",
-        voiceLang: "sv-SE",
-        phrases: DEFAULT_PHRASES
-      },
-      da: {
-        label: "เดนมาร์ก",
-        englishName: "Danish",
-        voiceLang: "da-DK",
-        phrases: DEFAULT_PHRASES
-      },
-      fi: {
-        label: "ฟินแลนด์",
-        englishName: "Finnish",
-        voiceLang: "fi-FI",
-        phrases: DEFAULT_PHRASES
-      },
-      no: {
-        label: "นอร์เวย์",
-        englishName: "Norwegian",
-        voiceLang: "nb-NO",
-        phrases: DEFAULT_PHRASES
-      },
-      el: {
-        label: "กรีก",
-        englishName: "Greek",
-        voiceLang: "el-GR",
-        phrases: DEFAULT_PHRASES
-      },
-      he: {
-        label: "ฮีบรู",
-        englishName: "Hebrew",
-        voiceLang: "he-IL",
-        phrases: DEFAULT_PHRASES
-      },
-      tl: {
-        label: "ตากาล็อก",
-        englishName: "Tagalog",
-        voiceLang: "fil-PH",
-        phrases: DEFAULT_PHRASES
-      },
-      km: {
-        label: "เขมร",
-        englishName: "Khmer",
-        voiceLang: "km-KH",
-        phrases: DEFAULT_PHRASES
-      },
-      lo: {
-        label: "ลาว",
-        englishName: "Lao",
-        voiceLang: "lo-LA",
-        phrases: DEFAULT_PHRASES
-      },
-      my: {
-        label: "พม่า",
-        englishName: "Burmese",
-        voiceLang: "my-MM",
-        phrases: DEFAULT_PHRASES
-      }
+      pt: { label: "โปรตุเกส", englishName: "Portuguese", voiceLang: "pt-PT", phrases: DEFAULT_PHRASES },
+      it: { label: "อิตาลี", englishName: "Italian", voiceLang: "it-IT", phrases: DEFAULT_PHRASES },
+      nl: { label: "ดัตช์", englishName: "Dutch", voiceLang: "nl-NL", phrases: DEFAULT_PHRASES },
+      tr: { label: "ตุรกี", englishName: "Turkish", voiceLang: "tr-TR", phrases: DEFAULT_PHRASES },
+      pl: { label: "โปแลนด์", englishName: "Polish", voiceLang: "pl-PL", phrases: DEFAULT_PHRASES },
+      sv: { label: "สวีเดน", englishName: "Swedish", voiceLang: "sv-SE", phrases: DEFAULT_PHRASES },
+      da: { label: "เดนมาร์ก", englishName: "Danish", voiceLang: "da-DK", phrases: DEFAULT_PHRASES },
+      fi: { label: "ฟินแลนด์", englishName: "Finnish", voiceLang: "fi-FI", phrases: DEFAULT_PHRASES },
+      no: { label: "นอร์เวย์", englishName: "Norwegian", voiceLang: "nb-NO", phrases: DEFAULT_PHRASES },
+      el: { label: "กรีก", englishName: "Greek", voiceLang: "el-GR", phrases: DEFAULT_PHRASES },
+      he: { label: "ฮีบรู", englishName: "Hebrew", voiceLang: "he-IL", phrases: DEFAULT_PHRASES },
+      tl: { label: "ตากาล็อก", englishName: "Tagalog", voiceLang: "fil-PH", phrases: DEFAULT_PHRASES },
+      km: { label: "เขมร", englishName: "Khmer", voiceLang: "km-KH", phrases: DEFAULT_PHRASES },
+      lo: { label: "ลาว", englishName: "Lao", voiceLang: "lo-LA", phrases: DEFAULT_PHRASES },
+      my: { label: "พม่า", englishName: "Burmese", voiceLang: "my-MM", phrases: DEFAULT_PHRASES }
     };
 
     let messages = [];
-    let direction = "th-to-foreign"; // "th-to-foreign" = เราพิมพ์ไทย ส่งเป็นภาษาคู่สนทนา | "foreign-to-th" = คู่สนทนาพิมพ์ภาษาคู่สนทนา ส่งเป็นไทย
+    let direction = "th-to-foreign";
     let partnerLang = "en";
-    let fontSizeLevel = "lg"; // "md" | "lg" | "xl"
+    let fontSizeLevel = "lg";
     let currentThemeId = "ocean";
     let isSending = false;
+    let statusNotice = "";
 
     const THEME_PALETTES = {
       ocean: {
         name: "ฟ้าน้ำทะเล",
-        outerBg: "#082f49",
-        surfaceStart: "#075985",
-        surfaceMid: "#0284c7",
-        surfaceEnd: "#38bdf8",
-        barStart: "#0c4a6e",
-        barEnd: "#0369a1",
-        panelBg: "rgba(7, 89, 133, 0.88)",
-        inputBg: "#082f49",
-        controlBg: "#075985",
-        controlHover: "#0369a1",
-        borderMain: "#7dd3fc",
-        bubbleMeStart: "#0369a1",
-        bubbleMeEnd: "#0284c7",
-        bubblePartnerStart: "#0e7490",
-        bubblePartnerEnd: "#06b6d4",
+        outerBg: "#082f49", surfaceStart: "#075985", surfaceMid: "#0284c7", surfaceEnd: "#38bdf8",
+        barStart: "#0c4a6e", barEnd: "#0369a1", panelBg: "rgba(7, 89, 133, 0.88)", inputBg: "#082f49",
+        controlBg: "#075985", controlHover: "#0369a1", borderMain: "#7dd3fc",
+        bubbleMeStart: "#0369a1", bubbleMeEnd: "#0284c7", bubblePartnerStart: "#0e7490", bubblePartnerEnd: "#06b6d4",
         menuBg: "rgba(8, 47, 73, 0.97)"
       },
       emerald: {
         name: "เขียวมรกต",
-        outerBg: "#022c22",
-        surfaceStart: "#065f46",
-        surfaceMid: "#059669",
-        surfaceEnd: "#34d399",
-        barStart: "#064e3b",
-        barEnd: "#047857",
-        panelBg: "rgba(6, 95, 70, 0.88)",
-        inputBg: "#022c22",
-        controlBg: "#065f46",
-        controlHover: "#047857",
-        borderMain: "#6ee7b7",
-        bubbleMeStart: "#047857",
-        bubbleMeEnd: "#059669",
-        bubblePartnerStart: "#0f766e",
-        bubblePartnerEnd: "#14b8a6",
+        outerBg: "#022c22", surfaceStart: "#065f46", surfaceMid: "#059669", surfaceEnd: "#34d399",
+        barStart: "#064e3b", barEnd: "#047857", panelBg: "rgba(6, 95, 70, 0.88)", inputBg: "#022c22",
+        controlBg: "#065f46", controlHover: "#047857", borderMain: "#6ee7b7",
+        bubbleMeStart: "#047857", bubbleMeEnd: "#059669", bubblePartnerStart: "#0f766e", bubblePartnerEnd: "#14b8a6",
         menuBg: "rgba(2, 44, 34, 0.97)"
       },
       violet: {
         name: "ม่วงคราม",
-        outerBg: "#2e1065",
-        surfaceStart: "#5b21b6",
-        surfaceMid: "#7c3aed",
-        surfaceEnd: "#a78bfa",
-        barStart: "#4c1d95",
-        barEnd: "#6d28d9",
-        panelBg: "rgba(91, 33, 182, 0.88)",
-        inputBg: "#2e1065",
-        controlBg: "#5b21b6",
-        controlHover: "#6d28d9",
-        borderMain: "#c4b5fd",
-        bubbleMeStart: "#6d28d9",
-        bubbleMeEnd: "#7c3aed",
-        bubblePartnerStart: "#6d28d9",
-        bubblePartnerEnd: "#9333ea",
+        outerBg: "#2e1065", surfaceStart: "#5b21b6", surfaceMid: "#7c3aed", surfaceEnd: "#a78bfa",
+        barStart: "#4c1d95", barEnd: "#6d28d9", panelBg: "rgba(91, 33, 182, 0.88)", inputBg: "#2e1065",
+        controlBg: "#5b21b6", controlHover: "#6d28d9", borderMain: "#c4b5fd",
+        bubbleMeStart: "#6d28d9", bubbleMeEnd: "#7c3aed", bubblePartnerStart: "#6d28d9", bubblePartnerEnd: "#9333ea",
         menuBg: "rgba(46, 16, 101, 0.97)"
       },
       sunset: {
         name: "ส้มตะวันตกดิน",
-        outerBg: "#431407",
-        surfaceStart: "#9a3412",
-        surfaceMid: "#ea580c",
-        surfaceEnd: "#fb923c",
-        barStart: "#7c2d12",
-        barEnd: "#c2410c",
-        panelBg: "rgba(154, 52, 18, 0.88)",
-        inputBg: "#431407",
-        controlBg: "#9a3412",
-        controlHover: "#c2410c",
-        borderMain: "#fdba74",
-        bubbleMeStart: "#c2410c",
-        bubbleMeEnd: "#ea580c",
-        bubblePartnerStart: "#b45309",
-        bubblePartnerEnd: "#d97706",
+        outerBg: "#431407", surfaceStart: "#9a3412", surfaceMid: "#ea580c", surfaceEnd: "#fb923c",
+        barStart: "#7c2d12", barEnd: "#c2410c", panelBg: "rgba(154, 52, 18, 0.88)", inputBg: "#431407",
+        controlBg: "#9a3412", controlHover: "#c2410c", borderMain: "#fdba74",
+        bubbleMeStart: "#c2410c", bubbleMeEnd: "#ea580c", bubblePartnerStart: "#b45309", bubblePartnerEnd: "#d97706",
         menuBg: "rgba(67, 20, 7, 0.97)"
       },
       berry: {
         name: "ชมพูเบอร์รี่",
-        outerBg: "#500724",
-        surfaceStart: "#9d174d",
-        surfaceMid: "#db2777",
-        surfaceEnd: "#f472b6",
-        barStart: "#831843",
-        barEnd: "#be185d",
-        panelBg: "rgba(157, 23, 77, 0.88)",
-        inputBg: "#500724",
-        controlBg: "#9d174d",
-        controlHover: "#be185d",
-        borderMain: "#f9a8d4",
-        bubbleMeStart: "#be185d",
-        bubbleMeEnd: "#db2777",
-        bubblePartnerStart: "#9d174d",
-        bubblePartnerEnd: "#e11d48",
+        outerBg: "#500724", surfaceStart: "#9d174d", surfaceMid: "#db2777", surfaceEnd: "#f472b6",
+        barStart: "#831843", barEnd: "#be185d", panelBg: "rgba(157, 23, 77, 0.88)", inputBg: "#500724",
+        controlBg: "#9d174d", controlHover: "#be185d", borderMain: "#f9a8d4",
+        bubbleMeStart: "#be185d", bubbleMeEnd: "#db2777", bubblePartnerStart: "#9d174d", bubblePartnerEnd: "#e11d48",
         menuBg: "rgba(80, 7, 36, 0.97)"
       },
       midnight: {
         name: "เทาดำเข้ม",
-        outerBg: "#090d16",
-        surfaceStart: "#1e293b",
-        surfaceMid: "#334155",
-        surfaceEnd: "#64748b",
-        barStart: "#0f172a",
-        barEnd: "#1e293b",
-        panelBg: "rgba(30, 41, 59, 0.9)",
-        inputBg: "#090d16",
-        controlBg: "#1e293b",
-        controlHover: "#334155",
-        borderMain: "#94a3b8",
-        bubbleMeStart: "#1e293b",
-        bubbleMeEnd: "#334155",
-        bubblePartnerStart: "#0f172a",
-        bubblePartnerEnd: "#475569",
+        outerBg: "#090d16", surfaceStart: "#1e293b", surfaceMid: "#334155", surfaceEnd: "#64748b",
+        barStart: "#0f172a", barEnd: "#1e293b", panelBg: "rgba(30, 41, 59, 0.9)", inputBg: "#090d16",
+        controlBg: "#1e293b", controlHover: "#334155", borderMain: "#94a3b8",
+        bubbleMeStart: "#1e293b", bubbleMeEnd: "#334155", bubblePartnerStart: "#0f172a", bubblePartnerEnd: "#475569",
         menuBg: "rgba(9, 13, 22, 0.97)"
       }
     };
 
     const FONT_SIZE_STYLES = {
-      md: {
-        label: "ก กลาง",
-        translatedClass: "text-base sm:text-lg",
-        originalClass: "text-xs sm:text-sm",
-        inputClass: "text-sm sm:text-base"
-      },
-      lg: {
-        label: "ก+ ใหญ่",
-        translatedClass: "text-lg sm:text-xl",
-        originalClass: "text-sm sm:text-base",
-        inputClass: "text-base sm:text-lg"
-      },
-      xl: {
-        label: "ก++ ใหญ่มาก",
-        translatedClass: "text-xl sm:text-2xl",
-        originalClass: "text-base sm:text-lg",
-        inputClass: "text-lg sm:text-xl"
-      }
+      md: { label: "ก กลาง", translatedClass: "text-base sm:text-lg", originalClass: "text-xs sm:text-sm", inputClass: "text-sm sm:text-base" },
+      lg: { label: "ก+ ใหญ่", translatedClass: "text-lg sm:text-xl", originalClass: "text-sm sm:text-base", inputClass: "text-base sm:text-lg" },
+      xl: { label: "ก++ ใหญ่มาก", translatedClass: "text-xl sm:text-2xl", originalClass: "text-base sm:text-lg", inputClass: "text-lg sm:text-xl" }
     };
 
     const chatBox = document.getElementById("chatBox");
@@ -702,16 +486,9 @@
     const themeNameLabel = document.getElementById("themeNameLabel");
     const smileDateTime = document.getElementById("smileDateTime");
     const toggleModeBtn = document.getElementById("toggleModeBtn");
-    const micBtn = document.getElementById("micBtn");
-    const micBtnLabel = document.getElementById("micBtnLabel");
     const chatForm = document.getElementById("chatForm");
     const chatInput = document.getElementById("chatInput");
     const clearBtn = document.getElementById("clearBtn");
-
-    const SpeechRecognitionAPI = window.SpeechRecognition || window.webkitSpeechRecognition;
-    let recognition = null;
-    let isListening = false;
-    let statusNotice = "";
 
     function getLangInfo() {
       return LANG_CONFIG[partnerLang] || LANG_CONFIG.en;
@@ -776,90 +553,6 @@
         chatInput.classList.remove("text-sm", "text-base", "text-lg", "text-xl", "sm:text-base", "sm:text-lg", "sm:text-xl");
         const parts = cfg.inputClass.split(" ");
         chatInput.classList.add(...parts);
-      }
-    }
-
-    function updateMicUI() {
-      if (!micBtn || !micBtnLabel) return;
-      if (isListening) {
-        micBtn.style.setProperty("background-color", "#16a34a", "important");
-        micBtn.style.setProperty("border-color", "#bbf7d0", "important");
-        micBtnLabel.textContent = "กำลังฟังเสียง...";
-      } else {
-        micBtn.style.removeProperty("background-color");
-        micBtn.style.removeProperty("border-color");
-        micBtnLabel.textContent = "พูด";
-      }
-    }
-
-    function stopListening() {
-      isListening = false;
-      if (recognition) {
-        try {
-          recognition.stop();
-        } catch (_) {}
-      }
-      updateMicUI();
-    }
-
-    function toggleListening() {
-      if (!SpeechRecognitionAPI) {
-        statusNotice = "เบราว์เซอร์นี้ไม่รองรับการพิมพ์ด้วยเสียง สามารถพิมพ์ข้อความแล้วกดส่งได้ตามปกติ";
-        renderChat();
-        return;
-      }
-
-      if (isListening) {
-        stopListening();
-        return;
-      }
-
-      const langInfo = getLangInfo();
-      const listenLang = direction === "th-to-foreign" ? "th-TH" : langInfo.voiceLang;
-
-      try {
-        recognition = new SpeechRecognitionAPI();
-        recognition.lang = listenLang;
-        recognition.interimResults = false;
-        recognition.maxAlternatives = 1;
-
-        isListening = true;
-        statusNotice = "";
-        updateMicUI();
-
-        recognition.onstart = () => {
-          isListening = true;
-          updateMicUI();
-        };
-
-        recognition.onresult = (event) => {
-          const transcript = event?.results?.[0]?.[0]?.transcript || "";
-          if (transcript.trim()) {
-            const currentVal = chatInput.value.trim();
-            chatInput.value = currentVal ? `${currentVal} ${transcript.trim()}` : transcript.trim();
-            chatInput.focus();
-          }
-        };
-
-        recognition.onerror = (event) => {
-          const errCode = event?.error || "unknown";
-          statusNotice =
-            errCode === "not-allowed" || errCode === "service-not-allowed"
-              ? "ไม่ได้รับอนุญาตให้ใช้ไมโครโฟน กรุณาอนุญาตไมค์หรือพิมพ์ข้อความแทน"
-              : "ไม่สามารถรับฟังเสียงได้ในขณะนี้ สามารถพิมพ์ข้อความแล้วกดส่งได้ตามปกติ";
-          stopListening();
-          renderChat();
-        };
-
-        recognition.onend = () => {
-          stopListening();
-        };
-
-        recognition.start();
-      } catch (_) {
-        statusNotice = "ไม่สามารถเปิดใช้งานไมโครโฟนได้ในหน้าต่างนี้ สามารถพิมพ์ข้อความแล้วกดส่งได้ตามปกติ";
-        stopListening();
-        renderChat();
       }
     }
 
@@ -991,9 +684,6 @@
             voices.find((v) => String(v.lang || "").toLowerCase().startsWith(baseLang));
           if (matchedVoice) {
             utter.voice = matchedVoice;
-          } else if (baseLang === "th" && voices.length > 0) {
-            statusNotice = "ไม่พบเสียงอ่านภาษาไทยบนอุปกรณ์นี้ อาจออกเสียงไม่ตรงหรือเงียบได้";
-            renderChat();
           }
         }
 
@@ -1025,7 +715,7 @@
           ${noticeHtml}
           <div class="h-full min-h-[160px] flex items-center justify-center text-center px-4">
             <p class="text-sm sm:text-base font-bold text-white/90">
-              พิมพ์ข้อความหรือกดปุ่มพูดเพื่อเริ่มแปลภาษา
+              พิมพ์ข้อความแล้วกดส่งเพื่อเริ่มแปลภาษา
             </p>
           </div>
         `;
@@ -1116,7 +806,6 @@
     }
 
     function clearAllData() {
-      stopListening();
       statusNotice = "";
       closeSettingsMenu();
       if ("speechSynthesis" in window) {
@@ -1167,7 +856,6 @@
     });
 
     partnerLangSelect.addEventListener("change", (e) => {
-      stopListening();
       closeSettingsMenu();
       partnerLang = e.target.value;
       updateModeUI();
@@ -1196,19 +884,13 @@
     }
 
     toggleModeBtn.addEventListener("click", () => {
-      stopListening();
       closeSettingsMenu();
       direction = direction === "th-to-foreign" ? "foreign-to-th" : "th-to-foreign";
       updateModeUI();
       chatInput.focus();
     });
 
-    if (micBtn) {
-      micBtn.addEventListener("click", toggleListening);
-    }
-
     chatForm.addEventListener("submit", (e) => {
-      stopListening();
       e.preventDefault();
       handleSend(chatInput.value);
     });
@@ -1227,7 +909,6 @@
     applyAppIcons();
     applyThemeUI();
     applyFontSizeUI();
-    updateMicUI();
     updateModeUI();
     updateSmileDateTime();
     setInterval(updateSmileDateTime, 1000);
