@@ -1,0 +1,1237 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#082f49" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="SMILE" />
+  <title>SMILE — แชทแปลภาษาไทย ↔ ภาษาคู่สนทนา</title>
+  <link id="faviconLink" rel="icon" type="image/svg+xml" />
+  <link id="appleTouchIconLink" rel="apple-touch-icon" />
+  <link id="manifestLink" rel="manifest" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans Thai"', 'Inter', 'system-ui', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      --bg-outer: #082f49;
+      --surface-start: #075985;
+      --surface-mid: #0284c7;
+      --surface-end: #38bdf8;
+      --bar-start: #0c4a6e;
+      --bar-end: #0369a1;
+      --panel-bg: rgba(7, 89, 133, 0.88);
+      --input-bg: #082f49;
+      --control-bg: #075985;
+      --control-hover: #0369a1;
+      --border-main: #7dd3fc;
+      --bubble-me-start: #0369a1;
+      --bubble-me-end: #0284c7;
+      --bubble-partner-start: #0e7490;
+      --bubble-partner-end: #06b6d4;
+      --menu-bg: rgba(8, 47, 73, 0.97);
+    }
+    body, button, input, textarea, p, span, div, h1, select, option {
+      color: #FFFFFF;
+      font-weight: 700;
+    }
+    .theme-outer {
+      background-color: var(--bg-outer);
+    }
+    .chat-gradient-surface {
+      background: linear-gradient(180deg, var(--surface-start) 0%, var(--surface-mid) 52%, var(--surface-end) 100%);
+      border-color: var(--border-main);
+    }
+    .header-footer-ocean {
+      background: linear-gradient(180deg, var(--bar-start) 0%, var(--bar-end) 100%);
+      border-color: var(--border-main);
+    }
+    .theme-panel {
+      background-color: var(--panel-bg);
+      border-color: var(--border-main);
+    }
+    .theme-input {
+      background-color: var(--input-bg);
+      border-color: var(--border-main);
+    }
+    .theme-control {
+      background-color: var(--control-bg);
+      border-color: var(--border-main);
+    }
+    .theme-control:hover {
+      background-color: var(--control-hover);
+    }
+    .theme-menu {
+      background-color: var(--menu-bg);
+      border-color: var(--border-main);
+    }
+    .theme-bubble-border {
+      border-color: var(--border-main);
+    }
+    .bubble-me-ocean {
+      background: linear-gradient(135deg, var(--bubble-me-start) 0%, var(--bubble-me-end) 100%);
+    }
+    .bubble-partner-ocean {
+      background: linear-gradient(135deg, var(--bubble-partner-start) 0%, var(--bubble-partner-end) 100%);
+    }
+  </style>
+</head>
+<body class="theme-outer text-white font-bold">
+  <div class="min-h-screen w-full flex flex-col items-center justify-center p-0 sm:p-4">
+    <div class="w-full max-w-2xl h-[100dvh] sm:h-[85vh] chat-gradient-surface sm:rounded-2xl border-2 flex flex-col overflow-hidden">
+
+      <!-- ส่วนหัวแบบง่าย -->
+      <header class="px-4 py-3 header-footer-ocean border-b flex items-center justify-between gap-2 relative">
+        <div class="flex items-center gap-2.5">
+          <img
+            id="smileBrandIcon"
+            alt="ไอคอนแอป SMILE"
+            class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white p-1 border border-white/80 object-contain shrink-0 shadow-sm"
+          />
+          <div class="flex flex-col leading-tight">
+            <h1 class="text-base sm:text-lg font-bold text-white">
+              SMILE
+            </h1>
+            <span id="smileDateTime" class="text-[11px] sm:text-xs font-bold text-white/90"></span>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <select
+            id="partnerLangSelect"
+            aria-label="เลือกภาษาคู่สนทนา"
+            class="px-2.5 py-1.5 rounded-xl theme-control border text-xs sm:text-sm font-bold text-white focus:outline-none focus:border-white cursor-pointer"
+          >
+            <option value="en" selected>ภาษาอังกฤษ</option>
+            <option value="ja">ภาษาญี่ปุ่น</option>
+            <option value="ko">ภาษาเกาหลี</option>
+            <option value="zh">ภาษาจีน (ตัวย่อ)</option>
+            <option value="zh-TW">ภาษาจีน (ตัวเต็ม)</option>
+            <option value="vi">ภาษาเวียดนาม</option>
+            <option value="id">ภาษาอินโดนีเซีย</option>
+            <option value="ms">ภาษามาเลย์</option>
+            <option value="hi">ภาษาฮินดี</option>
+            <option value="ar">ภาษาอาหรับ</option>
+            <option value="ru">ภาษารัสเซีย</option>
+            <option value="de">ภาษาเยอรมัน</option>
+            <option value="fr">ภาษาฝรั่งเศส</option>
+            <option value="es">ภาษาสเปน</option>
+            <option value="pt">ภาษาโปรตุเกส</option>
+            <option value="it">ภาษาอิตาลี</option>
+            <option value="nl">ภาษาดัตช์</option>
+            <option value="tr">ภาษาตุรกี</option>
+            <option value="pl">ภาษาโปแลนด์</option>
+            <option value="sv">ภาษาสวีเดน</option>
+            <option value="da">ภาษาเดนมาร์ก</option>
+            <option value="fi">ภาษาฟินแลนด์</option>
+            <option value="no">ภาษานอร์เวย์</option>
+            <option value="el">ภาษากรีก</option>
+            <option value="he">ภาษาฮีบรู</option>
+            <option value="tl">ภาษาตากาล็อก</option>
+            <option value="km">ภาษาเขมร</option>
+            <option value="lo">ภาษาลาว</option>
+            <option value="my">ภาษาพม่า</option>
+          </select>
+          <button
+            id="settingsBtn"
+            type="button"
+            title="ตั้งค่า"
+            aria-label="ตั้งค่า"
+            aria-expanded="false"
+            class="p-2 rounded-xl theme-control border text-white inline-flex items-center justify-center cursor-pointer"
+          >
+            <svg class="w-4 h-4 sm:w-5 sm:h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+          </button>
+
+          <div
+            id="settingsMenu"
+            class="hidden absolute right-3 top-full mt-2 w-64 sm:w-72 rounded-2xl theme-menu border-2 p-3 z-30 shadow-xl space-y-3"
+          >
+            <button
+              id="fontSizeBtn"
+              type="button"
+              class="w-full px-3 py-2 rounded-xl theme-control border text-xs sm:text-sm font-bold text-white flex items-center justify-between cursor-pointer"
+            >
+              <span>ขนาดตัวอักษร</span>
+              <span id="fontSizeValue">ก+ ใหญ่</span>
+            </button>
+
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between text-xs font-bold text-white/95 px-1">
+                <span>ธีมสี</span>
+                <span id="themeNameLabel">ฟ้าน้ำทะเล</span>
+              </div>
+              <div id="themeChoices" class="grid grid-cols-3 gap-1.5">
+                <button type="button" data-theme-id="ocean" class="px-2 py-1.5 rounded-xl bg-sky-700 hover:bg-sky-600 border border-sky-200 text-xs font-bold text-white cursor-pointer">น้ำทะเล</button>
+                <button type="button" data-theme-id="emerald" class="px-2 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-600 border border-emerald-200 text-xs font-bold text-white cursor-pointer">มรกต</button>
+                <button type="button" data-theme-id="violet" class="px-2 py-1.5 rounded-xl bg-violet-700 hover:bg-violet-600 border border-violet-200 text-xs font-bold text-white cursor-pointer">ม่วงคราม</button>
+                <button type="button" data-theme-id="sunset" class="px-2 py-1.5 rounded-xl bg-orange-700 hover:bg-orange-600 border border-orange-200 text-xs font-bold text-white cursor-pointer">ตะวันตกดิน</button>
+                <button type="button" data-theme-id="berry" class="px-2 py-1.5 rounded-xl bg-pink-700 hover:bg-pink-600 border border-pink-200 text-xs font-bold text-white cursor-pointer">เบอร์รี่</button>
+                <button type="button" data-theme-id="midnight" class="px-2 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-300 text-xs font-bold text-white cursor-pointer">เทาดำ</button>
+              </div>
+            </div>
+
+            <button
+              id="clearBtn"
+              type="button"
+              class="w-full px-3 py-2 rounded-xl bg-rose-700 hover:bg-rose-600 border border-rose-200 text-xs sm:text-sm font-bold text-white text-center cursor-pointer"
+            >
+              ล้างแชท
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- กล่องข้อความแชท -->
+      <main id="chatBox" class="flex-1 overflow-y-auto p-3 sm:p-4 space-y-3"></main>
+
+      <!-- แถบปุ่มพูด -->
+      <div class="px-3 sm:px-4 py-2.5 theme-panel border-t flex items-center justify-center">
+        <button
+          id="micBtn"
+          type="button"
+          class="w-full max-w-sm py-2.5 px-4 rounded-2xl theme-control border-2 text-white font-bold text-sm sm:text-base inline-flex items-center justify-center gap-2 cursor-pointer transition-colors"
+        >
+          <svg class="w-5 h-5 text-white shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" />
+          </svg>
+          <span id="micBtnLabel">พูด</span>
+        </button>
+      </div>
+
+      <!-- ส่วนพิมพ์ข้อความและสลับโหมด -->
+      <footer class="p-3 sm:p-4 header-footer-ocean border-t space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <button
+            id="toggleModeBtn"
+            type="button"
+            class="px-3 py-1.5 rounded-xl theme-control border text-xs sm:text-sm font-bold text-white cursor-pointer"
+          >
+            สลับโหมด: ไทย → อังกฤษ
+          </button>
+        </div>
+
+        <form id="chatForm" class="flex items-center gap-2">
+          <input
+            id="chatInput"
+            type="text"
+            autocomplete="off"
+            placeholder="พิมพ์ภาษาไทยแล้วกดส่ง → แปลเป็นภาษาอังกฤษ"
+            class="flex-1 min-w-0 px-3.5 py-2.5 rounded-2xl theme-input border-2 text-white placeholder-white/75 focus:outline-none focus:border-white"
+          />
+          <button
+            type="submit"
+            class="px-4 py-2.5 rounded-2xl theme-control border-2 text-sm sm:text-base font-bold text-white shrink-0 cursor-pointer"
+          >
+            ส่ง
+          </button>
+        </form>
+      </footer>
+    </div>
+  </div>
+
+  <script>
+    const GEMINI_API_KEY = "";
+    const GEMINI_MODEL = "gemini-2.5-flash";
+
+    // สร้างไอคอน SMILE สีน้ำเงินโค้งมนพร้อมเส้นรอยยิ้มสีส้มบนพื้นสีขาวตามภาพที่แนบมา
+    const SMILE_ICON_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+      <rect width="512" height="512" rx="112" fill="#ffffff"/>
+      <g fill="none" stroke="#1e40af" stroke-width="26" stroke-linecap="round" stroke-linejoin="round">
+        <!-- S -->
+        <path d="M126 196c0-18-14-30-34-30s-34 11-34 26c0 17 16 23 35 28 21 5 35 12 35 30 0 18-16 30-37 30-22 0-36-11-36-28"/>
+        <!-- M -->
+        <path d="M164 282V168l40 62 40-62v114"/>
+        <!-- I -->
+        <path d="M286 168v114"/>
+        <!-- L -->
+        <path d="M328 168v114h54"/>
+        <!-- E -->
+        <path d="M454 168h-44v114h44"/>
+        <path d="M410 222h36"/>
+      </g>
+      <!-- รอยยิ้มสีส้ม -->
+      <path d="M132 324c38 38 210 38 248 0" fill="none" stroke="#f59e0b" stroke-width="18" stroke-linecap="round"/>
+      <path d="M124 313l10 13 14-8" fill="none" stroke="#f59e0b" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M388 313l-10 13-14-8" fill="none" stroke="#f59e0b" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>`;
+
+    function applyAppIcons() {
+      const encodedSvg = encodeURIComponent(SMILE_ICON_SVG);
+      const dataUrl = `data:image/svg+xml;utf8,${encodedSvg}`;
+
+      const brandImg = document.getElementById("smileBrandIcon");
+      if (brandImg) {
+        brandImg.src = dataUrl;
+      }
+
+      const faviconLink = document.getElementById("faviconLink");
+      if (faviconLink) {
+        faviconLink.href = dataUrl;
+      }
+
+      const appleTouchIconLink = document.getElementById("appleTouchIconLink");
+      if (appleTouchIconLink) {
+        appleTouchIconLink.href = dataUrl;
+      }
+
+      const manifestLink = document.getElementById("manifestLink");
+      if (manifestLink) {
+        const manifestObj = {
+          name: "SMILE",
+          short_name: "SMILE",
+          start_url: "./",
+          display: "standalone",
+          background_color: "#082f49",
+          theme_color: "#082f49",
+          icons: [
+            {
+              src: dataUrl,
+              sizes: "192x192 512x512",
+              type: "image/svg+xml",
+              purpose: "any maskable"
+            }
+          ]
+        };
+        manifestLink.href = `data:application/manifest+json;charset=utf-8,${encodeURIComponent(JSON.stringify(manifestObj))}`;
+      }
+    }
+
+    const DEFAULT_PHRASES = [
+      { th: "สวัสดี", foreign: "Hello" },
+      { th: "คิดถึงนะ", foreign: "I miss you" },
+      { th: "รักนะ", foreign: "I love you" },
+      { th: "กินข้าวหรือยัง", foreign: "Have you eaten yet?" },
+      { th: "วันนี้เป็นยังไงบ้าง", foreign: "How is your day?" },
+      { th: "ขอบคุณนะ", foreign: "Thank you" },
+      { th: "ฝันดีนะ", foreign: "Good night" }
+    ];
+
+    const LANG_CONFIG = {
+      en: {
+        label: "อังกฤษ",
+        englishName: "English",
+        voiceLang: "en-US",
+        phrases: DEFAULT_PHRASES
+      },
+      ja: {
+        label: "ญี่ปุ่น",
+        englishName: "Japanese",
+        voiceLang: "ja-JP",
+        phrases: [
+          { th: "สวัสดี", foreign: "こんにちは" },
+          { th: "คิดถึงนะ", foreign: "会いたいよ" },
+          { th: "รักนะ", foreign: "大好きだよ" },
+          { th: "กินข้าวหรือยัง", foreign: "もうご飯食べた？" },
+          { th: "วันนี้เป็นยังไงบ้าง", foreign: "今日はどうだった？" },
+          { th: "ขอบคุณนะ", foreign: "ありがとう" },
+          { th: "ฝันดีนะ", foreign: "おやすみなさい" }
+        ]
+      },
+      ko: {
+        label: "เกาหลี",
+        englishName: "Korean",
+        voiceLang: "ko-KR",
+        phrases: [
+          { th: "สวัสดี", foreign: "안녕하세요" },
+          { th: "คิดถึงนะ", foreign: "보고 싶어요" },
+          { th: "รักนะ", foreign: "사랑해요" },
+          { th: "กินข้าวหรือยัง", foreign: "밥 먹었어요?" },
+          { th: "วันนี้เป็นยังไงบ้าง", foreign: "오늘 하루 어땠어요?" },
+          { th: "ขอบคุณนะ", foreign: "고마워요" },
+          { th: "ฝันดีนะ", foreign: "잘 자요" }
+        ]
+      },
+      zh: {
+        label: "จีน (ตัวย่อ)",
+        englishName: "Chinese (Simplified)",
+        voiceLang: "zh-CN",
+        phrases: [
+          { th: "สวัสดี", foreign: "你好" },
+          { th: "คิดถึงนะ", foreign: "我想你" },
+          { th: "รักนะ", foreign: "我爱你" },
+          { th: "กินข้าวหรือยัง", foreign: "你吃饭了吗？" },
+          { th: "วันนี้เป็นยังไงบ้าง", foreign: "今天过得怎么样？" },
+          { th: "ขอบคุณนะ", foreign: "谢谢你" },
+          { th: "ฝันดีนะ", foreign: "晚安" }
+        ]
+      },
+      "zh-TW": {
+        label: "จีน (ตัวเต็ม)",
+        englishName: "Traditional Chinese",
+        voiceLang: "zh-TW",
+        phrases: [
+          { th: "สวัสดี", foreign: "你好" },
+          { th: "คิดถึงนะ", foreign: "我想你" },
+          { th: "รักนะ", foreign: "我愛你" },
+          { th: "กินข้าวหรือยัง", foreign: "你吃飯了嗎？" },
+          { th: "วันนี้เป็นยังไงบ้าง", foreign: "今天過得怎麼樣？" },
+          { th: "ขอบคุณนะ", foreign: "謝謝你" },
+          { th: "ฝันดีนะ", foreign: "晚安" }
+        ]
+      },
+      vi: {
+        label: "เวียดนาม",
+        englishName: "Vietnamese",
+        voiceLang: "vi-VN",
+        phrases: DEFAULT_PHRASES
+      },
+      id: {
+        label: "อินโดนีเซีย",
+        englishName: "Indonesian",
+        voiceLang: "id-ID",
+        phrases: DEFAULT_PHRASES
+      },
+      ms: {
+        label: "มาเลย์",
+        englishName: "Malay",
+        voiceLang: "ms-MY",
+        phrases: DEFAULT_PHRASES
+      },
+      hi: {
+        label: "ฮินดี",
+        englishName: "Hindi",
+        voiceLang: "hi-IN",
+        phrases: DEFAULT_PHRASES
+      },
+      ar: {
+        label: "อาหรับ",
+        englishName: "Arabic",
+        voiceLang: "ar-SA",
+        phrases: DEFAULT_PHRASES
+      },
+      ru: {
+        label: "รัสเซีย",
+        englishName: "Russian",
+        voiceLang: "ru-RU",
+        phrases: DEFAULT_PHRASES
+      },
+      de: {
+        label: "เยอรมัน",
+        englishName: "German",
+        voiceLang: "de-DE",
+        phrases: DEFAULT_PHRASES
+      },
+      fr: {
+        label: "ฝรั่งเศส",
+        englishName: "French",
+        voiceLang: "fr-FR",
+        phrases: [
+          { th: "สวัสดี", foreign: "Bonjour" },
+          { th: "คิดถึงนะ", foreign: "Tu me manques" },
+          { th: "รักนะ", foreign: "Je t'aime" },
+          { th: "กินข้าวหรือยัง", foreign: "Tu as déjà mangé ?" },
+          { th: "วันนี้เป็นยังไงบ้าง", foreign: "Comment s'est passée ta journée ?" },
+          { th: "ขอบคุณนะ", foreign: "Merci" },
+          { th: "ฝันดีนะ", foreign: "Bonne nuit" }
+        ]
+      },
+      es: {
+        label: "สเปน",
+        englishName: "Spanish",
+        voiceLang: "es-ES",
+        phrases: [
+          { th: "สวัสดี", foreign: "Hola" },
+          { th: "คิดถึงนะ", foreign: "Te extraño" },
+          { th: "รักนะ", foreign: "Te amo" },
+          { th: "กินข้าวหรือยัง", foreign: "¿Ya comiste?" },
+          { th: "วันนี้เป็นยังไงบ้าง", foreign: "¿Cómo estuvo tu día?" },
+          { th: "ขอบคุณนะ", foreign: "Gracias" },
+          { th: "ฝันดีนะ", foreign: "Buenas noches" }
+        ]
+      },
+      pt: {
+        label: "โปรตุเกส",
+        englishName: "Portuguese",
+        voiceLang: "pt-PT",
+        phrases: DEFAULT_PHRASES
+      },
+      it: {
+        label: "อิตาลี",
+        englishName: "Italian",
+        voiceLang: "it-IT",
+        phrases: DEFAULT_PHRASES
+      },
+      nl: {
+        label: "ดัตช์",
+        englishName: "Dutch",
+        voiceLang: "nl-NL",
+        phrases: DEFAULT_PHRASES
+      },
+      tr: {
+        label: "ตุรกี",
+        englishName: "Turkish",
+        voiceLang: "tr-TR",
+        phrases: DEFAULT_PHRASES
+      },
+      pl: {
+        label: "โปแลนด์",
+        englishName: "Polish",
+        voiceLang: "pl-PL",
+        phrases: DEFAULT_PHRASES
+      },
+      sv: {
+        label: "สวีเดน",
+        englishName: "Swedish",
+        voiceLang: "sv-SE",
+        phrases: DEFAULT_PHRASES
+      },
+      da: {
+        label: "เดนมาร์ก",
+        englishName: "Danish",
+        voiceLang: "da-DK",
+        phrases: DEFAULT_PHRASES
+      },
+      fi: {
+        label: "ฟินแลนด์",
+        englishName: "Finnish",
+        voiceLang: "fi-FI",
+        phrases: DEFAULT_PHRASES
+      },
+      no: {
+        label: "นอร์เวย์",
+        englishName: "Norwegian",
+        voiceLang: "nb-NO",
+        phrases: DEFAULT_PHRASES
+      },
+      el: {
+        label: "กรีก",
+        englishName: "Greek",
+        voiceLang: "el-GR",
+        phrases: DEFAULT_PHRASES
+      },
+      he: {
+        label: "ฮีบรู",
+        englishName: "Hebrew",
+        voiceLang: "he-IL",
+        phrases: DEFAULT_PHRASES
+      },
+      tl: {
+        label: "ตากาล็อก",
+        englishName: "Tagalog",
+        voiceLang: "fil-PH",
+        phrases: DEFAULT_PHRASES
+      },
+      km: {
+        label: "เขมร",
+        englishName: "Khmer",
+        voiceLang: "km-KH",
+        phrases: DEFAULT_PHRASES
+      },
+      lo: {
+        label: "ลาว",
+        englishName: "Lao",
+        voiceLang: "lo-LA",
+        phrases: DEFAULT_PHRASES
+      },
+      my: {
+        label: "พม่า",
+        englishName: "Burmese",
+        voiceLang: "my-MM",
+        phrases: DEFAULT_PHRASES
+      }
+    };
+
+    let messages = [];
+    let direction = "th-to-foreign"; // "th-to-foreign" = เราพิมพ์ไทย ส่งเป็นภาษาคู่สนทนา | "foreign-to-th" = คู่สนทนาพิมพ์ภาษาคู่สนทนา ส่งเป็นไทย
+    let partnerLang = "en";
+    let fontSizeLevel = "lg"; // "md" | "lg" | "xl"
+    let currentThemeId = "ocean";
+    let isSending = false;
+
+    const THEME_PALETTES = {
+      ocean: {
+        name: "ฟ้าน้ำทะเล",
+        outerBg: "#082f49",
+        surfaceStart: "#075985",
+        surfaceMid: "#0284c7",
+        surfaceEnd: "#38bdf8",
+        barStart: "#0c4a6e",
+        barEnd: "#0369a1",
+        panelBg: "rgba(7, 89, 133, 0.88)",
+        inputBg: "#082f49",
+        controlBg: "#075985",
+        controlHover: "#0369a1",
+        borderMain: "#7dd3fc",
+        bubbleMeStart: "#0369a1",
+        bubbleMeEnd: "#0284c7",
+        bubblePartnerStart: "#0e7490",
+        bubblePartnerEnd: "#06b6d4",
+        menuBg: "rgba(8, 47, 73, 0.97)"
+      },
+      emerald: {
+        name: "เขียวมรกต",
+        outerBg: "#022c22",
+        surfaceStart: "#065f46",
+        surfaceMid: "#059669",
+        surfaceEnd: "#34d399",
+        barStart: "#064e3b",
+        barEnd: "#047857",
+        panelBg: "rgba(6, 95, 70, 0.88)",
+        inputBg: "#022c22",
+        controlBg: "#065f46",
+        controlHover: "#047857",
+        borderMain: "#6ee7b7",
+        bubbleMeStart: "#047857",
+        bubbleMeEnd: "#059669",
+        bubblePartnerStart: "#0f766e",
+        bubblePartnerEnd: "#14b8a6",
+        menuBg: "rgba(2, 44, 34, 0.97)"
+      },
+      violet: {
+        name: "ม่วงคราม",
+        outerBg: "#2e1065",
+        surfaceStart: "#5b21b6",
+        surfaceMid: "#7c3aed",
+        surfaceEnd: "#a78bfa",
+        barStart: "#4c1d95",
+        barEnd: "#6d28d9",
+        panelBg: "rgba(91, 33, 182, 0.88)",
+        inputBg: "#2e1065",
+        controlBg: "#5b21b6",
+        controlHover: "#6d28d9",
+        borderMain: "#c4b5fd",
+        bubbleMeStart: "#6d28d9",
+        bubbleMeEnd: "#7c3aed",
+        bubblePartnerStart: "#6d28d9",
+        bubblePartnerEnd: "#9333ea",
+        menuBg: "rgba(46, 16, 101, 0.97)"
+      },
+      sunset: {
+        name: "ส้มตะวันตกดิน",
+        outerBg: "#431407",
+        surfaceStart: "#9a3412",
+        surfaceMid: "#ea580c",
+        surfaceEnd: "#fb923c",
+        barStart: "#7c2d12",
+        barEnd: "#c2410c",
+        panelBg: "rgba(154, 52, 18, 0.88)",
+        inputBg: "#431407",
+        controlBg: "#9a3412",
+        controlHover: "#c2410c",
+        borderMain: "#fdba74",
+        bubbleMeStart: "#c2410c",
+        bubbleMeEnd: "#ea580c",
+        bubblePartnerStart: "#b45309",
+        bubblePartnerEnd: "#d97706",
+        menuBg: "rgba(67, 20, 7, 0.97)"
+      },
+      berry: {
+        name: "ชมพูเบอร์รี่",
+        outerBg: "#500724",
+        surfaceStart: "#9d174d",
+        surfaceMid: "#db2777",
+        surfaceEnd: "#f472b6",
+        barStart: "#831843",
+        barEnd: "#be185d",
+        panelBg: "rgba(157, 23, 77, 0.88)",
+        inputBg: "#500724",
+        controlBg: "#9d174d",
+        controlHover: "#be185d",
+        borderMain: "#f9a8d4",
+        bubbleMeStart: "#be185d",
+        bubbleMeEnd: "#db2777",
+        bubblePartnerStart: "#9d174d",
+        bubblePartnerEnd: "#e11d48",
+        menuBg: "rgba(80, 7, 36, 0.97)"
+      },
+      midnight: {
+        name: "เทาดำเข้ม",
+        outerBg: "#090d16",
+        surfaceStart: "#1e293b",
+        surfaceMid: "#334155",
+        surfaceEnd: "#64748b",
+        barStart: "#0f172a",
+        barEnd: "#1e293b",
+        panelBg: "rgba(30, 41, 59, 0.9)",
+        inputBg: "#090d16",
+        controlBg: "#1e293b",
+        controlHover: "#334155",
+        borderMain: "#94a3b8",
+        bubbleMeStart: "#1e293b",
+        bubbleMeEnd: "#334155",
+        bubblePartnerStart: "#0f172a",
+        bubblePartnerEnd: "#475569",
+        menuBg: "rgba(9, 13, 22, 0.97)"
+      }
+    };
+
+    const FONT_SIZE_STYLES = {
+      md: {
+        label: "ก กลาง",
+        translatedClass: "text-base sm:text-lg",
+        originalClass: "text-xs sm:text-sm",
+        inputClass: "text-sm sm:text-base"
+      },
+      lg: {
+        label: "ก+ ใหญ่",
+        translatedClass: "text-lg sm:text-xl",
+        originalClass: "text-sm sm:text-base",
+        inputClass: "text-base sm:text-lg"
+      },
+      xl: {
+        label: "ก++ ใหญ่มาก",
+        translatedClass: "text-xl sm:text-2xl",
+        originalClass: "text-base sm:text-lg",
+        inputClass: "text-lg sm:text-xl"
+      }
+    };
+
+    const chatBox = document.getElementById("chatBox");
+    const partnerLangSelect = document.getElementById("partnerLangSelect");
+    const settingsBtn = document.getElementById("settingsBtn");
+    const settingsMenu = document.getElementById("settingsMenu");
+    const fontSizeBtn = document.getElementById("fontSizeBtn");
+    const fontSizeValue = document.getElementById("fontSizeValue");
+    const themeChoices = document.getElementById("themeChoices");
+    const themeNameLabel = document.getElementById("themeNameLabel");
+    const smileDateTime = document.getElementById("smileDateTime");
+    const toggleModeBtn = document.getElementById("toggleModeBtn");
+    const micBtn = document.getElementById("micBtn");
+    const micBtnLabel = document.getElementById("micBtnLabel");
+    const chatForm = document.getElementById("chatForm");
+    const chatInput = document.getElementById("chatInput");
+    const clearBtn = document.getElementById("clearBtn");
+
+    const SpeechRecognitionAPI = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let recognition = null;
+    let isListening = false;
+    let statusNotice = "";
+
+    function getLangInfo() {
+      return LANG_CONFIG[partnerLang] || LANG_CONFIG.en;
+    }
+
+    function getFontConfig() {
+      return FONT_SIZE_STYLES[fontSizeLevel] || FONT_SIZE_STYLES.lg;
+    }
+
+    function applyThemeUI() {
+      const palette = THEME_PALETTES[currentThemeId] || THEME_PALETTES.ocean;
+      const root = document.documentElement;
+      root.style.setProperty("--bg-outer", palette.outerBg);
+      root.style.setProperty("--surface-start", palette.surfaceStart);
+      root.style.setProperty("--surface-mid", palette.surfaceMid);
+      root.style.setProperty("--surface-end", palette.surfaceEnd);
+      root.style.setProperty("--bar-start", palette.barStart);
+      root.style.setProperty("--bar-end", palette.barEnd);
+      root.style.setProperty("--panel-bg", palette.panelBg);
+      root.style.setProperty("--input-bg", palette.inputBg);
+      root.style.setProperty("--control-bg", palette.controlBg);
+      root.style.setProperty("--control-hover", palette.controlHover);
+      root.style.setProperty("--border-main", palette.borderMain);
+      root.style.setProperty("--bubble-me-start", palette.bubbleMeStart);
+      root.style.setProperty("--bubble-me-end", palette.bubbleMeEnd);
+      root.style.setProperty("--bubble-partner-start", palette.bubblePartnerStart);
+      root.style.setProperty("--bubble-partner-end", palette.bubblePartnerEnd);
+      root.style.setProperty("--menu-bg", palette.menuBg);
+
+      if (themeNameLabel) {
+        themeNameLabel.textContent = palette.name;
+      }
+    }
+
+    function updateSmileDateTime() {
+      if (!smileDateTime) return;
+      const now = new Date();
+      const day = String(now.getDate()).padStart(2, "0");
+      const month = String(now.getMonth() + 1).padStart(2, "0");
+      const year = now.getFullYear();
+      const hours = String(now.getHours()).padStart(2, "0");
+      const minutes = String(now.getMinutes()).padStart(2, "0");
+      const seconds = String(now.getSeconds()).padStart(2, "0");
+      smileDateTime.textContent = `${day}/${month}/${year} ${hours}:${minutes}:${seconds}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function applyFontSizeUI() {
+      const cfg = getFontConfig();
+      if (fontSizeValue) {
+        fontSizeValue.textContent = cfg.label;
+      }
+      if (chatInput) {
+        chatInput.classList.remove("text-sm", "text-base", "text-lg", "text-xl", "sm:text-base", "sm:text-lg", "sm:text-xl");
+        const parts = cfg.inputClass.split(" ");
+        chatInput.classList.add(...parts);
+      }
+    }
+
+    function updateMicUI() {
+      if (!micBtn || !micBtnLabel) return;
+      if (isListening) {
+        micBtn.style.setProperty("background-color", "#16a34a", "important");
+        micBtn.style.setProperty("border-color", "#bbf7d0", "important");
+        micBtnLabel.textContent = "กำลังฟังเสียง...";
+      } else {
+        micBtn.style.removeProperty("background-color");
+        micBtn.style.removeProperty("border-color");
+        micBtnLabel.textContent = "พูด";
+      }
+    }
+
+    function stopListening() {
+      isListening = false;
+      if (recognition) {
+        try {
+          recognition.stop();
+        } catch (_) {}
+      }
+      updateMicUI();
+    }
+
+    function toggleListening() {
+      if (!SpeechRecognitionAPI) {
+        statusNotice = "เบราว์เซอร์นี้ไม่รองรับการพิมพ์ด้วยเสียง สามารถพิมพ์ข้อความแล้วกดส่งได้ตามปกติ";
+        renderChat();
+        return;
+      }
+
+      if (isListening) {
+        stopListening();
+        return;
+      }
+
+      const langInfo = getLangInfo();
+      const listenLang = direction === "th-to-foreign" ? "th-TH" : langInfo.voiceLang;
+
+      try {
+        recognition = new SpeechRecognitionAPI();
+        recognition.lang = listenLang;
+        recognition.interimResults = false;
+        recognition.maxAlternatives = 1;
+
+        isListening = true;
+        statusNotice = "";
+        updateMicUI();
+
+        recognition.onstart = () => {
+          isListening = true;
+          updateMicUI();
+        };
+
+        recognition.onresult = (event) => {
+          const transcript = event?.results?.[0]?.[0]?.transcript || "";
+          if (transcript.trim()) {
+            const currentVal = chatInput.value.trim();
+            chatInput.value = currentVal ? `${currentVal} ${transcript.trim()}` : transcript.trim();
+            chatInput.focus();
+          }
+        };
+
+        recognition.onerror = (event) => {
+          const errCode = event?.error || "unknown";
+          statusNotice =
+            errCode === "not-allowed" || errCode === "service-not-allowed"
+              ? "ไม่ได้รับอนุญาตให้ใช้ไมโครโฟน กรุณาอนุญาตไมค์หรือพิมพ์ข้อความแทน"
+              : "ไม่สามารถรับฟังเสียงได้ในขณะนี้ สามารถพิมพ์ข้อความแล้วกดส่งได้ตามปกติ";
+          stopListening();
+          renderChat();
+        };
+
+        recognition.onend = () => {
+          stopListening();
+        };
+
+        recognition.start();
+      } catch (_) {
+        statusNotice = "ไม่สามารถเปิดใช้งานไมโครโฟนได้ในหน้าต่างนี้ สามารถพิมพ์ข้อความแล้วกดส่งได้ตามปกติ";
+        stopListening();
+        renderChat();
+      }
+    }
+
+    function updateModeUI() {
+      const langInfo = getLangInfo();
+      if (direction === "th-to-foreign") {
+        toggleModeBtn.textContent = `สลับโหมด: ไทย → ${langInfo.label}`;
+        chatInput.placeholder = `พิมพ์ภาษาไทยแล้วกดส่ง → แปลเป็นภาษา${langInfo.label}`;
+      } else {
+        toggleModeBtn.textContent = `สลับโหมด: ${langInfo.label} → ไทย`;
+        chatInput.placeholder = `พิมพ์ภาษา${langInfo.label}แล้วกดส่ง → แปลเป็นภาษาไทย`;
+      }
+    }
+
+    function fallbackTranslate(text, dir) {
+      const langInfo = getLangInfo();
+      const trimmed = text.trim();
+      if (dir === "th-to-foreign") {
+        const matched = langInfo.phrases.find((p) => trimmed.includes(p.th));
+        return matched ? matched.foreign : `[${langInfo.label}] ${trimmed}`;
+      } else {
+        const lower = trimmed.toLowerCase();
+        const matched = langInfo.phrases.find(
+          (p) => p.foreign.toLowerCase() === lower || lower.includes(p.foreign.toLowerCase())
+        );
+        return matched ? matched.th : `[แปลไทย] ${trimmed}`;
+      }
+    }
+
+    async function translateViaFreeApi(text, dir, langInfo) {
+      const sourceCode = dir === "th-to-foreign" ? "th" : langInfo.code || "en";
+      const targetCode = dir === "th-to-foreign" ? langInfo.code || "en" : "th";
+      const trimmed = text.trim();
+
+      try {
+        const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(trimmed)}&langpair=${encodeURIComponent(sourceCode)}|${encodeURIComponent(targetCode)}`;
+        const res = await fetch(url);
+        if (res.ok) {
+          const data = await res.json();
+          const candidate = data?.responseData?.translatedText?.trim();
+          if (candidate && !/^INVALID LANGUAGE PAIR/i.test(candidate)) {
+            return candidate;
+          }
+        }
+      } catch (_) {}
+
+      try {
+        const lingvaUrl = `https://lingva.ml/api/v1/${encodeURIComponent(sourceCode)}/${encodeURIComponent(targetCode)}/${encodeURIComponent(trimmed)}`;
+        const res = await fetch(lingvaUrl);
+        if (res.ok) {
+          const data = await res.json();
+          const candidate = data?.translation?.trim();
+          if (candidate) {
+            return candidate;
+          }
+        }
+      } catch (_) {}
+
+      return null;
+    }
+
+    async function translateText(text, dir) {
+      const langInfo = { code: partnerLang, ...getLangInfo() };
+      const trimmed = text.trim();
+      if (dir === "th-to-foreign") {
+        const exactPhrase = langInfo.phrases.find((p) => p.th === trimmed);
+        if (exactPhrase) return exactPhrase.foreign;
+      } else {
+        const exactPhrase = langInfo.phrases.find((p) => p.foreign.toLowerCase() === trimmed.toLowerCase());
+        if (exactPhrase) return exactPhrase.th;
+      }
+
+      if (GEMINI_API_KEY) {
+        const sourceLang = dir === "th-to-foreign" ? "Thai" : langInfo.englishName;
+        const targetLang = dir === "th-to-foreign" ? langInfo.englishName : "Thai";
+        const prompt = `Translate the following ${sourceLang} text into natural ${targetLang}. Return ONLY the translated text without explanations or quotes:\n\n${text}`;
+
+        try {
+          const res = await fetch(
+            `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(GEMINI_API_KEY)}`,
+            {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                contents: [{ parts: [{ text: prompt }] }]
+              })
+            }
+          );
+
+          if (res.ok) {
+            const data = await res.json();
+            const translated = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+            if (translated) return translated;
+          }
+        } catch (_) {}
+      }
+
+      const apiTranslated = await translateViaFreeApi(trimmed, dir, langInfo);
+      if (apiTranslated) {
+        return apiTranslated;
+      }
+
+      return fallbackTranslate(trimmed, dir);
+    }
+
+    function speakText(text, langCode) {
+      if (!("speechSynthesis" in window) || !text) {
+        statusNotice = "อุปกรณ์นี้ไม่รองรับการอ่านออกเสียงข้อความ";
+        renderChat();
+        return;
+      }
+      try {
+        const synth = window.speechSynthesis;
+        if (synth.speaking || synth.pending) {
+          synth.cancel();
+        }
+        const cleanText = String(text).replace(/^\[แปลไทย\]\s*/i, "").trim();
+        const utter = new SpeechSynthesisUtterance(cleanText);
+        const targetLang = String(langCode || "th-TH");
+        utter.lang = targetLang;
+        utter.rate = 1;
+        utter.pitch = 1;
+
+        if (typeof synth.getVoices === "function") {
+          const voices = synth.getVoices() || [];
+          const baseLang = targetLang.split("-")[0].toLowerCase();
+          const matchedVoice =
+            voices.find((v) => String(v.lang || "").toLowerCase().replace("_", "-") === targetLang.toLowerCase()) ||
+            voices.find((v) => String(v.lang || "").toLowerCase().startsWith(baseLang));
+          if (matchedVoice) {
+            utter.voice = matchedVoice;
+          } else if (baseLang === "th" && voices.length > 0) {
+            statusNotice = "ไม่พบเสียงอ่านภาษาไทยบนอุปกรณ์นี้ อาจออกเสียงไม่ตรงหรือเงียบได้";
+            renderChat();
+          }
+        }
+
+        utter.onerror = () => {
+          statusNotice = "ไม่สามารถเล่นเสียงอ่านได้ในขณะนี้";
+          renderChat();
+        };
+
+        setTimeout(() => {
+          try {
+            synth.speak(utter);
+          } catch (_) {}
+        }, 30);
+      } catch (_) {
+        statusNotice = "ไม่สามารถเล่นเสียงอ่านได้ในขณะนี้";
+        renderChat();
+      }
+    }
+
+    function renderChat() {
+      if (!chatBox) return;
+      const fontCfg = getFontConfig();
+      const noticeHtml = statusNotice
+        ? `<div class="rounded-xl bg-sky-900/90 border border-sky-300 px-3 py-2 text-xs sm:text-sm font-bold text-sky-100">${escapeHtml(statusNotice)}</div>`
+        : "";
+
+      if (messages.length === 0) {
+        chatBox.innerHTML = `
+          ${noticeHtml}
+          <div class="h-full min-h-[160px] flex items-center justify-center text-center px-4">
+            <p class="text-sm sm:text-base font-bold text-white/90">
+              พิมพ์ข้อความหรือกดปุ่มพูดเพื่อเริ่มแปลภาษา
+            </p>
+          </div>
+        `;
+        return;
+      }
+
+      const itemsHtml = messages
+        .map((msg, idx) => {
+          const isMe = msg.sender === "me";
+          const bubbleClass = isMe ? "bubble-me-ocean ml-auto" : "bubble-partner-ocean mr-auto";
+          const alignClass = isMe ? "justify-end" : "justify-start";
+          const speakerBtnHtml = msg.canSpeak
+            ? `
+                  <button
+                    type="button"
+                    data-speak-index="${idx}"
+                    title="ฟังเสียงอ่าน"
+                    aria-label="ฟังเสียงอ่าน"
+                    class="shrink-0 p-1.5 rounded-xl bg-sky-900/70 hover:bg-sky-900 border border-sky-200/80 text-white cursor-pointer"
+                  >
+                    <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+                    </svg>
+                  </button>`
+            : "";
+
+          return `
+            <div class="flex ${alignClass}">
+              <div class="max-w-[85%] rounded-2xl ${bubbleClass} border theme-bubble-border px-3.5 py-2.5 shadow-sm">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="${fontCfg.translatedClass} font-bold text-white break-words">${escapeHtml(msg.translated)}</div>${speakerBtnHtml}
+                </div>
+                <div class="${fontCfg.originalClass} font-bold text-sky-100/95 mt-1 break-words">${escapeHtml(msg.original)}</div>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+
+      chatBox.innerHTML = `${noticeHtml}${itemsHtml}`;
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    async function handleSend(rawText) {
+      if (isSending) return;
+      const text = String(rawText || "").trim();
+      if (!text) return;
+
+      isSending = true;
+      statusNotice = "";
+      chatInput.value = "";
+
+      const currentDir = direction;
+      const langInfo = getLangInfo();
+      const canSpeak = currentDir === "th-to-foreign";
+      const speakLang = canSpeak ? langInfo.voiceLang : null;
+      const sender = currentDir === "th-to-foreign" ? "me" : "partner";
+
+      messages.push({
+        sender,
+        original: text,
+        translated: "กำลังแปล...",
+        speakLang,
+        canSpeak
+      });
+      renderChat();
+
+      const msgIdx = messages.length - 1;
+      const translated = await translateText(text, currentDir);
+
+      if (messages[msgIdx]) {
+        messages[msgIdx].translated = translated;
+      }
+      isSending = false;
+      renderChat();
+    }
+
+    if (chatBox) {
+      chatBox.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-speak-index]");
+        if (!btn) return;
+        const idx = Number(btn.getAttribute("data-speak-index"));
+        const msg = messages[idx];
+        if (msg && msg.canSpeak && msg.speakLang) {
+          speakText(msg.translated, msg.speakLang);
+        }
+      });
+    }
+
+    function clearAllData() {
+      stopListening();
+      statusNotice = "";
+      closeSettingsMenu();
+      if ("speechSynthesis" in window) {
+        try {
+          window.speechSynthesis.cancel();
+        } catch (_) {}
+      }
+      messages = [];
+      chatInput.value = "";
+      renderChat();
+    }
+
+    function closeSettingsMenu() {
+      if (settingsMenu && !settingsMenu.classList.contains("hidden")) {
+        settingsMenu.classList.add("hidden");
+      }
+      if (settingsBtn) {
+        settingsBtn.setAttribute("aria-expanded", "false");
+      }
+    }
+
+    function toggleSettingsMenu() {
+      if (!settingsMenu || !settingsBtn) return;
+      const isHidden = settingsMenu.classList.contains("hidden");
+      if (isHidden) {
+        settingsMenu.classList.remove("hidden");
+        settingsBtn.setAttribute("aria-expanded", "true");
+      } else {
+        closeSettingsMenu();
+      }
+    }
+
+    if (settingsBtn) {
+      settingsBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        toggleSettingsMenu();
+      });
+    }
+
+    if (settingsMenu) {
+      settingsMenu.addEventListener("click", (e) => {
+        e.stopPropagation();
+      });
+    }
+
+    document.addEventListener("click", () => {
+      closeSettingsMenu();
+    });
+
+    partnerLangSelect.addEventListener("change", (e) => {
+      stopListening();
+      closeSettingsMenu();
+      partnerLang = e.target.value;
+      updateModeUI();
+      chatInput.focus();
+    });
+
+    fontSizeBtn.addEventListener("click", () => {
+      const order = ["md", "lg", "xl"];
+      const nextIdx = (order.indexOf(fontSizeLevel) + 1) % order.length;
+      fontSizeLevel = order[nextIdx];
+      applyFontSizeUI();
+      renderChat();
+      chatInput.focus();
+    });
+
+    if (themeChoices) {
+      themeChoices.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-theme-id]");
+        if (!btn) return;
+        const nextThemeId = btn.getAttribute("data-theme-id");
+        if (nextThemeId && THEME_PALETTES[nextThemeId]) {
+          currentThemeId = nextThemeId;
+          applyThemeUI();
+        }
+      });
+    }
+
+    toggleModeBtn.addEventListener("click", () => {
+      stopListening();
+      closeSettingsMenu();
+      direction = direction === "th-to-foreign" ? "foreign-to-th" : "th-to-foreign";
+      updateModeUI();
+      chatInput.focus();
+    });
+
+    if (micBtn) {
+      micBtn.addEventListener("click", toggleListening);
+    }
+
+    chatForm.addEventListener("submit", (e) => {
+      stopListening();
+      e.preventDefault();
+      handleSend(chatInput.value);
+    });
+
+    chatInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        handleSend(chatInput.value);
+      }
+    });
+
+    clearBtn.addEventListener("click", clearAllData);
+    window.addEventListener("pagehide", clearAllData);
+    window.addEventListener("beforeunload", clearAllData);
+
+    applyAppIcons();
+    applyThemeUI();
+    applyFontSizeUI();
+    updateMicUI();
+    updateModeUI();
+    updateSmileDateTime();
+    setInterval(updateSmileDateTime, 1000);
+    renderChat();
+  </script>
+</body>
+</html>
