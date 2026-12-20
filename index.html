@@ -88,15 +88,94 @@
     .bubble-partner-ocean {
       background: linear-gradient(135deg, var(--bubble-partner-start) 0%, var(--bubble-partner-end) 100%);
     }
+    /* สไตล์กล่องครอบข้อความแบบลากกรอบเลือกพื้นที่ */
+    #selectionBox {
+      position: fixed;
+      z-index: 50;
+      border: 2.5px dashed #ffffff;
+      background-color: rgba(56, 189, 248, 0.28);
+      box-shadow: 0 0 0 9999px rgba(8, 47, 73, 0.35);
+      pointer-events: none;
+    }
   </style>
 </head>
 <body class="theme-outer text-white font-bold">
   <div class="min-h-screen w-full flex flex-col items-center justify-center p-0 sm:p-4">
-    <div class="w-full max-w-2xl h-[100dvh] sm:h-[85vh] chat-gradient-surface sm:rounded-2xl border-2 flex flex-col overflow-hidden">
+    <div class="w-full max-w-2xl h-[100dvh] sm:h-[85vh] chat-gradient-surface sm:rounded-2xl border-2 flex flex-col overflow-hidden relative">
+
+      <!-- หน้าแรก (เลือกโหมด: 1. แปลภาษา 2. สนทนาส่วนตัว) -->
+      <div
+        id="homeScreenOverlay"
+        class="fixed sm:absolute inset-0 z-50 chat-gradient-surface flex flex-col items-center justify-center p-6 text-center"
+      >
+        <div class="w-full max-w-sm p-6 rounded-3xl theme-panel border-2 shadow-2xl space-y-6">
+          <div class="flex flex-col items-center gap-3">
+            <img
+              id="homeBrandIcon"
+              alt="ไอคอนแอป SMILE"
+              class="w-20 h-20 rounded-2xl bg-white p-2 border-2 border-white/90 object-contain shadow-lg"
+            />
+            <div>
+              <h1 class="text-2xl sm:text-3xl font-bold text-white tracking-wide">SMILE</h1>
+              <p class="text-xs sm:text-sm font-bold text-white/90 mt-1">กรุณาเลือกโหมดการใช้งาน</p>
+            </div>
+          </div>
+
+          <div class="space-y-1.5 text-left">
+            <label id="homeUiLangLabel" for="homePartnerLangSelect" class="block text-xs sm:text-sm font-bold text-white/95 px-1">ภาษาเมนูแอป / App Language</label>
+            <select
+              id="homePartnerLangSelect"
+              aria-label="ภาษาเมนูแอป / App Language"
+              class="w-full px-3 py-2.5 rounded-2xl theme-control border-2 text-sm sm:text-base font-bold text-white focus:outline-none focus:border-white cursor-pointer"
+            >
+              <option value="th" selected>ไทย (Thai)</option>
+              <option value="en">English (ภาษาอังกฤษ)</option>
+              <option value="ja">日本語 (ภาษาญี่ปุ่น)</option>
+              <option value="ko">한국어 (ภาษาเกาหลี)</option>
+              <option value="zh">中文 (ภาษาจีน)</option>
+            </select>
+          </div>
+
+          <div class="space-y-3">
+            <button
+              id="homeTranslateBtn"
+              type="button"
+              class="w-full py-3.5 px-4 rounded-2xl bg-emerald-600 hover:bg-emerald-500 border-2 border-emerald-200 text-base sm:text-lg font-bold text-white shadow-lg flex items-center justify-center gap-2.5 cursor-pointer transition-transform active:scale-95"
+            >
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129" />
+              </svg>
+              <span id="homeTranslateBtnLabel">1. แปลภาษา</span>
+            </button>
+
+            <button
+              id="homePrivateChatBtn"
+              type="button"
+              class="w-full py-3.5 px-4 rounded-2xl bg-indigo-600 hover:bg-indigo-500 border-2 border-indigo-200 text-base sm:text-lg font-bold text-white shadow-lg flex items-center justify-center gap-2.5 cursor-pointer transition-transform active:scale-95"
+            >
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M17 8h2a2 2 0 012 2v6a2 2 0 01-2 2h-2v4l-4-4H9a1.994 1.994 0 01-1.414-.586m0 0L11 14h4a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2v4l.586-.586z" />
+              </svg>
+              <span id="homePrivateChatBtnLabel">2. สนทนาส่วนตัว</span>
+            </button>
+          </div>
+        </div>
+      </div>
 
       <!-- ส่วนหัวแบบง่าย -->
       <header class="px-4 py-3 header-footer-ocean border-b flex items-center justify-between gap-2 relative">
         <div class="flex items-center gap-2.5">
+          <button
+            id="backToHomeBtn"
+            type="button"
+            title="กลับหน้าแรก"
+            aria-label="กลับหน้าแรก"
+            class="p-2 rounded-xl theme-control border text-white inline-flex items-center justify-center cursor-pointer shrink-0"
+          >
+            <svg class="w-4 h-4 sm:w-5 sm:h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+            </svg>
+          </button>
           <img
             id="smileBrandIcon"
             alt="ไอคอนแอป SMILE"
@@ -199,11 +278,226 @@
       </header>
 
       <!-- กล่องข้อความแชท -->
-      <main id="chatBox" class="flex-1 overflow-y-auto p-3 sm:p-4 space-y-3"></main>
+      <main id="chatBox" class="flex-1 overflow-y-auto p-3 sm:p-4 space-y-3 relative transition-all"></main>
 
-      <!-- ส่วนพิมพ์ข้อความและสลับโหมด -->
-      <footer class="p-3 sm:p-4 header-footer-ocean border-t space-y-2.5">
-        <div class="flex items-center justify-between gap-2">
+      <!-- แถบแจ้งเตือนเมื่อลากไฟล์หรือข้อความมาวางบนหน้าจอ -->
+      <div
+        id="globalDropOverlay"
+        class="hidden fixed inset-0 z-30 bg-sky-950/85 border-4 border-dashed border-sky-300 flex flex-col items-center justify-center p-6 text-center pointer-events-none"
+      >
+        <div class="max-w-sm px-5 py-4 rounded-2xl theme-panel border-2 shadow-2xl space-y-1.5">
+          <p class="text-base sm:text-lg font-bold text-white">ปล่อยเพื่อแปลภาษาทันที</p>
+          <p class="text-xs sm:text-sm font-bold text-white/90">
+            รองรับการลากข้อความจากหน้าเว็บ ลิงก์ข่าว ไฟล์ข่าว หรือรูปภาพมาวาง
+          </p>
+        </div>
+      </div>
+
+      <!-- หน้าต่างวางข่าวหรือไฟล์ข่าวเพื่อแปล -->
+      <div
+        id="newsModal"
+        class="hidden fixed inset-0 z-40 bg-black/70 flex items-center justify-center p-4"
+      >
+        <div class="w-full max-w-lg rounded-2xl theme-menu border-2 p-4 space-y-3 shadow-2xl">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-base sm:text-lg font-bold text-white">แปลข่าว / ลากวาง</h2>
+            <button
+              id="closeNewsModalBtn"
+              type="button"
+              class="px-2.5 py-1 rounded-xl theme-control border text-xs sm:text-sm font-bold text-white cursor-pointer"
+            >
+              ปิด
+            </button>
+          </div>
+          <p class="text-xs sm:text-sm font-bold text-white/90">
+            วางข้อความข่าวหลายย่อหน้า หรือเลือกไฟล์ข่าว (.txt, .html, .md) เพื่อแปล
+          </p>
+          <textarea
+            id="newsTextArea"
+            rows="6"
+            placeholder="วางข้อความข่าวหรือเนื้อหาที่ต้องการแปลที่นี่..."
+            class="w-full p-3 rounded-2xl theme-input border-2 text-sm sm:text-base font-bold text-white placeholder-white/70 focus:outline-none focus:border-white"
+          ></textarea>
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <input id="newsFileInput" type="file" accept=".txt,.html,.htm,.md" class="hidden" />
+            <button
+              id="selectNewsFileBtn"
+              type="button"
+              class="px-3 py-2 rounded-xl theme-control border text-xs sm:text-sm font-bold text-white cursor-pointer"
+            >
+              เลือกไฟล์ข่าว
+            </button>
+            <button
+              id="translateNewsBtn"
+              type="button"
+              class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 border border-emerald-200 text-xs sm:text-sm font-bold text-white cursor-pointer"
+            >
+              แปลข่าวทันที
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- หน้าต่างสำหรับโหมดกล่องครอบข้อความ (วางข้อความ/จับภาพหน้าจอแล้วครอบกรอบ) -->
+      <div
+        id="captureBoxModal"
+        class="hidden fixed inset-0 z-40 bg-black/75 flex items-center justify-center p-3 sm:p-4"
+      >
+        <div class="w-full max-w-2xl rounded-2xl theme-menu border-2 p-4 space-y-3 shadow-2xl">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-base sm:text-lg font-bold text-white">กล่องครอบข้อความเพื่อแปล</h2>
+            <button
+              id="closeCaptureBoxModalBtn"
+              type="button"
+              class="px-2.5 py-1 rounded-xl theme-control border text-xs sm:text-sm font-bold text-white cursor-pointer"
+            >
+              ปิด
+            </button>
+          </div>
+
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <p class="text-xs sm:text-sm font-bold text-white/90">
+              เลือกภาพ/แคปหน้าจอ หรือวางข้อความ แล้วใช้โหมดครอบกรอบเพื่อแปลทันที
+            </p>
+            <div class="flex items-center gap-2">
+              <input
+                id="captureSourceImageInput"
+                type="file"
+                accept="image/*"
+                class="hidden"
+              />
+              <button
+                id="pickCaptureImageBtn"
+                type="button"
+                class="px-3 py-1.5 rounded-xl theme-control border text-xs sm:text-sm font-bold text-white cursor-pointer"
+              >
+                เลือกรูป / แคปหน้าจอ
+              </button>
+              <button
+                id="startScreenBoxBtn"
+                type="button"
+                class="px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-500 border border-amber-200 text-xs sm:text-sm font-bold text-white cursor-pointer"
+              >
+                ครอบกรอบหน้าจอ
+              </button>
+            </div>
+          </div>
+
+          <!-- พื้นที่สำหรับลากกล่องครอบข้อความบนรูปภาพ -->
+          <div
+            id="imageCropStage"
+            class="hidden relative w-full max-h-[42vh] overflow-hidden rounded-2xl border-2 border-sky-300 bg-slate-950 select-none flex items-center justify-center"
+          >
+            <img
+              id="cropTargetImage"
+              alt="รูปภาพสำหรับครอบข้อความ"
+              class="max-w-full max-h-[42vh] object-contain pointer-events-none select-none"
+            />
+            <div
+              id="cropOverlayRect"
+              class="hidden absolute border-2 border-amber-300 bg-sky-400/25 pointer-events-none"
+            ></div>
+            <div class="absolute bottom-2 left-2 right-2 flex items-center justify-between gap-2 pointer-events-none">
+              <span class="px-2.5 py-1 rounded-xl bg-black/75 text-[11px] sm:text-xs font-bold text-white">
+                ลากเมาส์หรือนิ้วครอบส่วนข้อความที่ต้องการแปล
+              </span>
+            </div>
+          </div>
+
+          <!-- กล่องข้อความที่สามารถวางข้อความหรือแก้ไขข้อความที่ครอบได้ก่อนแปล -->
+          <textarea
+            id="captureBoxTextArea"
+            rows="4"
+            placeholder="ข้อความที่ครอบได้หรือข้อความที่วางจะแสดงที่นี่ (หรือกด 'แปลข้อความในกล่อง' ได้ทันที)..."
+            class="w-full p-3 rounded-2xl theme-input border-2 text-sm sm:text-base font-bold text-white placeholder-white/70 focus:outline-none focus:border-white"
+          ></textarea>
+
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <button
+              id="clearCaptureBoxBtn"
+              type="button"
+              class="px-3 py-2 rounded-xl theme-control border text-xs sm:text-sm font-bold text-white cursor-pointer"
+            >
+              ล้างกล่อง
+            </button>
+            <button
+              id="translateCaptureBoxBtn"
+              type="button"
+              class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 border border-emerald-200 text-xs sm:text-sm font-bold text-white cursor-pointer"
+            >
+              แปลข้อความในกล่องทันที
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- กล่องครอบข้อความแบบลากกรอบบนหน้าจอ -->
+      <div id="selectionBox" class="hidden"></div>
+
+      <!-- หน้าต่างแชทส่วนตัว (สร้าง/เข้าห้องด้วยรหัสห้อง) -->
+      <div
+        id="privateChatModal"
+        class="hidden fixed inset-0 z-40 bg-black/75 flex items-center justify-center p-4"
+      >
+        <div class="w-full max-w-md rounded-2xl theme-menu border-2 p-4 space-y-4 shadow-2xl">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-base sm:text-lg font-bold text-white">แชทส่วนตัว</h2>
+            <button
+              id="closePrivateChatModalBtn"
+              type="button"
+              class="px-2.5 py-1 rounded-xl theme-control border text-xs sm:text-sm font-bold text-white cursor-pointer"
+            >
+              ปิด
+            </button>
+          </div>
+
+          <p class="text-xs sm:text-sm font-bold text-white/90">
+            ตั้งรหัสห้องส่วนตัวเพื่อแยกห้องสนทนาเฉพาะคุณกับคู่สนทนา
+          </p>
+
+          <div class="space-y-2">
+            <label for="privateRoomInput" class="block text-xs sm:text-sm font-bold text-white">รหัสห้องแชท</label>
+            <input
+              id="privateRoomInput"
+              type="text"
+              placeholder="เช่น 1234 หรือ SMILE-01"
+              class="w-full px-3.5 py-2.5 rounded-2xl theme-input border-2 text-sm sm:text-base font-bold text-white placeholder-white/70 focus:outline-none focus:border-white"
+            />
+          </div>
+
+          <div class="flex items-center justify-between gap-2 pt-1">
+            <button
+              id="leavePrivateRoomBtn"
+              type="button"
+              class="px-3 py-2 rounded-xl bg-rose-700 hover:bg-rose-600 border border-rose-200 text-xs sm:text-sm font-bold text-white cursor-pointer"
+            >
+              ออกจากห้อง
+            </button>
+            <div class="flex items-center gap-2">
+              <button
+                id="createRandomRoomBtn"
+                type="button"
+                class="px-3 py-2 rounded-xl theme-control border text-xs sm:text-sm font-bold text-white cursor-pointer"
+              >
+                สุ่มรหัสห้อง
+              </button>
+              <button
+                id="joinPrivateRoomBtn"
+                type="button"
+                class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 border border-emerald-200 text-xs sm:text-sm font-bold text-white cursor-pointer"
+              >
+                เข้าห้อง
+              </button>
+            </div>
+          </div>
+
+          <p id="privateRoomStatus" class="text-xs font-bold text-amber-200 text-center hidden"></p>
+        </div>
+      </div>
+
+      <!-- แถบควบคุมด้านล่าง -->
+      <footer class="p-3 header-footer-ocean border-t space-y-2">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
           <button
             id="toggleModeBtn"
             type="button"
@@ -211,55 +505,68 @@
           >
             สลับโหมด: ไทย → อังกฤษ
           </button>
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <button
+              id="privateChatBtn"
+              type="button"
+              class="px-3 py-1.5 rounded-xl bg-indigo-700 hover:bg-indigo-600 border border-indigo-200 text-xs sm:text-sm font-bold text-white cursor-pointer"
+            >
+              แชทส่วนตัว
+            </button>
+            <button
+              id="openNewsModalBtn"
+              type="button"
+              class="px-3 py-1.5 rounded-xl theme-control border text-xs sm:text-sm font-bold text-white cursor-pointer"
+            >
+              แปลข่าว / ลากวาง
+            </button>
+            <button
+              id="boxTranslateModeBtn"
+              type="button"
+              class="px-3 py-1.5 rounded-xl theme-control border text-xs sm:text-sm font-bold text-white cursor-pointer"
+            >
+              กล่องครอบข้อความ
+            </button>
+          </div>
         </div>
 
         <form id="chatForm" class="flex items-center gap-2">
-          <input
-            id="cameraImageInput"
-            type="file"
-            accept="image/*"
-            capture="environment"
-            class="hidden"
-          />
-          <input
-            id="galleryImageInput"
-            type="file"
-            accept="image/*"
-            class="hidden"
-          />
+          <input id="cameraImageInput" type="file" accept="image/*" capture="environment" class="hidden" />
+          <input id="galleryImageInput" type="file" accept="image/*" class="hidden" />
           <button
             id="cameraBtn"
             type="button"
-            title="ถ่ายภาพเพื่อแปลภาษา"
-            aria-label="ถ่ายภาพเพื่อแปลภาษา"
-            class="p-2.5 rounded-2xl theme-control border-2 text-white shrink-0 cursor-pointer"
+            title="ถ่ายรูปแปลภาษา"
+            aria-label="ถ่ายรูปแปลภาษา"
+            class="p-2.5 rounded-xl theme-control border text-white shrink-0 cursor-pointer"
           >
-            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7h4l2-2h6l2 2h4v12H3V7z" />
+              <circle cx="12" cy="13" r="4" stroke-width="2" />
             </svg>
           </button>
           <button
             id="imageFileBtn"
             type="button"
-            title="เลือกไฟล์ภาพเพื่อแปลภาษา"
-            aria-label="เลือกไฟล์ภาพเพื่อแปลภาษา"
-            class="p-2.5 rounded-2xl theme-control border-2 text-white shrink-0 cursor-pointer"
+            title="เลือกรูปภาพแปลภาษา"
+            aria-label="เลือกรูปภาพแปลภาษา"
+            class="p-2.5 rounded-xl theme-control border text-white shrink-0 cursor-pointer"
           >
-            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <rect x="3" y="5" width="18" height="14" rx="2" stroke-width="2" />
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 16l5-5 4 4 3-3 6 6" />
             </svg>
           </button>
-          <input
+          <textarea
             id="chatInput"
-            type="text"
-            autocomplete="off"
+            rows="1"
             placeholder="พิมพ์ภาษาไทยแล้วกดส่ง → แปลเป็นภาษาอังกฤษ"
-            class="flex-1 min-w-0 px-3.5 py-2.5 rounded-2xl theme-input border-2 text-white placeholder-white/75 focus:outline-none focus:border-white"
-          />
+            class="flex-1 px-3.5 py-2.5 rounded-2xl theme-input border-2 text-base sm:text-lg font-bold text-white placeholder-white/70 focus:outline-none focus:border-white resize-none"
+          ></textarea>
           <button
             type="submit"
-            class="px-4 py-2.5 rounded-2xl theme-control border-2 text-sm sm:text-base font-bold text-white shrink-0 cursor-pointer"
+            id="sendBtn"
+            class="px-4 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 border border-emerald-200 text-sm sm:text-base font-bold text-white shrink-0 cursor-pointer"
           >
             ส่ง
           </button>
@@ -267,7 +574,98 @@
       </footer>
     </div>
   </div>
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, collection, addDoc, onSnapshot, query, deleteDoc, getDocs } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
+    const appId = typeof __app_id !== "undefined" ? __app_id : "smile-app-default";
+    const firebaseConfig = typeof __firebase_config !== "undefined" ? JSON.parse(__firebase_config) : null;
+    const initialAuthToken = typeof __initial_auth_token !== "undefined" ? __initial_auth_token : null;
+
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+    let roomUnsubscribe = null;
+
+    async function initRealtimeChat() {
+      if (!firebaseConfig) return;
+      try {
+        const app = initializeApp(firebaseConfig);
+        db = getFirestore(app);
+        auth = getAuth(app);
+        if (initialAuthToken) {
+          await signInWithCustomToken(auth, initialAuthToken);
+        } else {
+          await signInAnonymously(auth);
+        }
+        currentUser = auth.currentUser;
+      } catch (err) {
+        console.error("Realtime chat init failed:", err);
+      }
+    }
+
+    initRealtimeChat();
+
+    function getRoomCollectionRef(roomCode) {
+      if (!db || !currentUser || !roomCode) return null;
+      const safeRoom = String(roomCode).trim().toLowerCase().replace(/[^a-z0-9-_]/g, "");
+      if (!safeRoom) return null;
+      return collection(db, "artifacts", appId, "public", "data", `smile_room_${safeRoom}`);
+    }
+
+    window.smileRealtime = {
+      isReady: () => Boolean(db && currentUser),
+      getUserId: () => currentUser?.uid || "",
+      subscribeRoom: (roomCode, onMessages) => {
+        if (roomUnsubscribe) {
+          roomUnsubscribe();
+          roomUnsubscribe = null;
+        }
+        const colRef = getRoomCollectionRef(roomCode);
+        if (!colRef) return;
+        const q = query(colRef);
+        roomUnsubscribe = onSnapshot(
+          q,
+          (snapshot) => {
+            const items = [];
+            snapshot.forEach((docSnap) => {
+              items.push({ id: docSnap.id, ...docSnap.data() });
+            });
+            items.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+            onMessages(items);
+          },
+          (err) => {
+            console.error("Room snapshot error:", err);
+          }
+        );
+      },
+      unsubscribeRoom: () => {
+        if (roomUnsubscribe) {
+          roomUnsubscribe();
+          roomUnsubscribe = null;
+        }
+      },
+      sendMessage: async (roomCode, payload) => {
+        const colRef = getRoomCollectionRef(roomCode);
+        if (!colRef || !currentUser) return false;
+        await addDoc(colRef, {
+          ...payload,
+          senderUid: currentUser.uid,
+          createdAt: Date.now()
+        });
+        return true;
+      },
+      clearRoom: async (roomCode) => {
+        const colRef = getRoomCollectionRef(roomCode);
+        if (!colRef || !currentUser) return;
+        const snap = await getDocs(query(colRef));
+        const deletes = [];
+        snap.forEach((d) => deletes.push(deleteDoc(d.ref)));
+        await Promise.all(deletes);
+      }
+    };
+  </script>
   <script>
     const GEMINI_API_KEY = "";
     const GEMINI_MODEL = "gemini-2.5-flash";
@@ -294,6 +692,11 @@
       const brandImg = document.getElementById("smileBrandIcon");
       if (brandImg) {
         brandImg.src = dataUrl;
+      }
+
+      const homeBrandImg = document.getElementById("homeBrandIcon");
+      if (homeBrandImg) {
+        homeBrandImg.src = dataUrl;
       }
 
       const faviconLink = document.getElementById("faviconLink");
@@ -451,386 +854,236 @@
     let messages = [];
     let direction = "th-to-foreign";
     let partnerLang = "en";
+    let uiLang = "th";
     let fontSizeLevel = "lg";
     let currentThemeId = "ocean";
     let isSending = false;
     let statusNotice = "";
+    let activePrivateRoom = "";
 
-    const THEME_PALETTES = {
-      ocean: {
-        name: "ฟ้าน้ำทะเล",
-        outerBg: "#082f49", surfaceStart: "#075985", surfaceMid: "#0284c7", surfaceEnd: "#38bdf8",
-        barStart: "#0c4a6e", barEnd: "#0369a1", panelBg: "rgba(7, 89, 133, 0.88)", inputBg: "#082f49",
-        controlBg: "#075985", controlHover: "#0369a1", borderMain: "#7dd3fc",
-        bubbleMeStart: "#0369a1", bubbleMeEnd: "#0284c7", bubblePartnerStart: "#0e7490", bubblePartnerEnd: "#06b6d4",
-        menuBg: "rgba(8, 47, 73, 0.97)"
-      },
-      emerald: {
-        name: "เขียวมรกต",
-        outerBg: "#022c22", surfaceStart: "#065f46", surfaceMid: "#059669", surfaceEnd: "#34d399",
-        barStart: "#064e3b", barEnd: "#047857", panelBg: "rgba(6, 95, 70, 0.88)", inputBg: "#022c22",
-        controlBg: "#065f46", controlHover: "#047857", borderMain: "#6ee7b7",
-        bubbleMeStart: "#047857", bubbleMeEnd: "#059669", bubblePartnerStart: "#0f766e", bubblePartnerEnd: "#14b8a6",
-        menuBg: "rgba(2, 44, 34, 0.97)"
-      },
-      violet: {
-        name: "ม่วงคราม",
-        outerBg: "#2e1065", surfaceStart: "#5b21b6", surfaceMid: "#7c3aed", surfaceEnd: "#a78bfa",
-        barStart: "#4c1d95", barEnd: "#6d28d9", panelBg: "rgba(91, 33, 182, 0.88)", inputBg: "#2e1065",
-        controlBg: "#5b21b6", controlHover: "#6d28d9", borderMain: "#c4b5fd",
-        bubbleMeStart: "#6d28d9", bubbleMeEnd: "#7c3aed", bubblePartnerStart: "#6d28d9", bubblePartnerEnd: "#9333ea",
-        menuBg: "rgba(46, 16, 101, 0.97)"
-      },
-      sunset: {
-        name: "ส้มตะวันตกดิน",
-        outerBg: "#431407", surfaceStart: "#9a3412", surfaceMid: "#ea580c", surfaceEnd: "#fb923c",
-        barStart: "#7c2d12", barEnd: "#c2410c", panelBg: "rgba(154, 52, 18, 0.88)", inputBg: "#431407",
-        controlBg: "#9a3412", controlHover: "#c2410c", borderMain: "#fdba74",
-        bubbleMeStart: "#c2410c", bubbleMeEnd: "#ea580c", bubblePartnerStart: "#b45309", bubblePartnerEnd: "#d97706",
-        menuBg: "rgba(67, 20, 7, 0.97)"
-      },
-      berry: {
-        name: "ชมพูเบอร์รี่",
-        outerBg: "#500724", surfaceStart: "#9d174d", surfaceMid: "#db2777", surfaceEnd: "#f472b6",
-        barStart: "#831843", barEnd: "#be185d", panelBg: "rgba(157, 23, 77, 0.88)", inputBg: "#500724",
-        controlBg: "#9d174d", controlHover: "#be185d", borderMain: "#f9a8d4",
-        bubbleMeStart: "#be185d", bubbleMeEnd: "#db2777", bubblePartnerStart: "#9d174d", bubblePartnerEnd: "#e11d48",
-        menuBg: "rgba(80, 7, 36, 0.97)"
-      },
-      midnight: {
-        name: "เทาดำเข้ม",
-        outerBg: "#090d16", surfaceStart: "#1e293b", surfaceMid: "#334155", surfaceEnd: "#64748b",
-        barStart: "#0f172a", barEnd: "#1e293b", panelBg: "rgba(30, 41, 59, 0.9)", inputBg: "#090d16",
-        controlBg: "#1e293b", controlHover: "#334155", borderMain: "#94a3b8",
-        bubbleMeStart: "#1e293b", bubbleMeEnd: "#334155", bubblePartnerStart: "#0f172a", bubblePartnerEnd: "#475569",
-        menuBg: "rgba(9, 13, 22, 0.97)"
-      }
-    };
-
-    const FONT_SIZE_STYLES = {
-      md: { label: "ก กลาง", translatedClass: "text-base sm:text-lg", originalClass: "text-xs sm:text-sm", inputClass: "text-sm sm:text-base" },
-      lg: { label: "ก+ ใหญ่", translatedClass: "text-lg sm:text-xl", originalClass: "text-sm sm:text-base", inputClass: "text-base sm:text-lg" },
-      xl: { label: "ก++ ใหญ่มาก", translatedClass: "text-xl sm:text-2xl", originalClass: "text-base sm:text-lg", inputClass: "text-lg sm:text-xl" }
-    };
-
-    const chatBox = document.getElementById("chatBox");
+    const homeScreenOverlay = document.getElementById("homeScreenOverlay");
+    const homePartnerLangSelect = document.getElementById("homePartnerLangSelect");
+    const homeTranslateBtn = document.getElementById("homeTranslateBtn");
+    const homePrivateChatBtn = document.getElementById("homePrivateChatBtn");
+    const backToHomeBtn = document.getElementById("backToHomeBtn");
     const partnerLangSelect = document.getElementById("partnerLangSelect");
     const settingsBtn = document.getElementById("settingsBtn");
     const settingsMenu = document.getElementById("settingsMenu");
     const fontSizeBtn = document.getElementById("fontSizeBtn");
-    const fontSizeValue = document.getElementById("fontSizeValue");
     const themeChoices = document.getElementById("themeChoices");
-    const themeNameLabel = document.getElementById("themeNameLabel");
-    const smileDateTime = document.getElementById("smileDateTime");
+    const clearBtn = document.getElementById("clearBtn");
+    const chatBox = document.getElementById("chatBox");
     const toggleModeBtn = document.getElementById("toggleModeBtn");
+    const privateChatBtn = document.getElementById("privateChatBtn");
+    const openNewsModalBtn = document.getElementById("openNewsModalBtn");
+    const boxTranslateModeBtn = document.getElementById("boxTranslateModeBtn");
     const chatForm = document.getElementById("chatForm");
     const chatInput = document.getElementById("chatInput");
     const cameraBtn = document.getElementById("cameraBtn");
-    const imageFileBtn = document.getElementById("imageFileBtn");
     const cameraImageInput = document.getElementById("cameraImageInput");
+    const imageFileBtn = document.getElementById("imageFileBtn");
     const galleryImageInput = document.getElementById("galleryImageInput");
-    const clearBtn = document.getElementById("clearBtn");
+    const newsModal = document.getElementById("newsModal");
+    const closeNewsModalBtn = document.getElementById("closeNewsModalBtn");
+    const newsTextArea = document.getElementById("newsTextArea");
+    const newsFileInput = document.getElementById("newsFileInput");
+    const selectNewsFileBtn = document.getElementById("selectNewsFileBtn");
+    const translateNewsBtn = document.getElementById("translateNewsBtn");
+    const captureBoxModal = document.getElementById("captureBoxModal");
+    const closeCaptureBoxModalBtn = document.getElementById("closeCaptureBoxModalBtn");
+    const captureSourceImageInput = document.getElementById("captureSourceImageInput");
+    const pickCaptureImageBtn = document.getElementById("pickCaptureImageBtn");
+    const startScreenBoxBtn = document.getElementById("startScreenBoxBtn");
+    const imageCropStage = document.getElementById("imageCropStage");
+    const cropTargetImage = document.getElementById("cropTargetImage");
+    const cropOverlayRect = document.getElementById("cropOverlayRect");
+    const captureBoxTextArea = document.getElementById("captureBoxTextArea");
+    const clearCaptureBoxBtn = document.getElementById("clearCaptureBoxBtn");
+    const translateCaptureBoxBtn = document.getElementById("translateCaptureBoxBtn");
+    const selectionBox = document.getElementById("selectionBox");
+    const privateChatModal = document.getElementById("privateChatModal");
+    const closePrivateChatModalBtn = document.getElementById("closePrivateChatModalBtn");
+    const privateRoomInput = document.getElementById("privateRoomInput");
+    const leavePrivateRoomBtn = document.getElementById("leavePrivateRoomBtn");
+    const createRandomRoomBtn = document.getElementById("createRandomRoomBtn");
+    const joinPrivateRoomBtn = document.getElementById("joinPrivateRoomBtn");
+    const privateRoomStatus = document.getElementById("privateRoomStatus");
 
+    // คืนค่าข้อมูลภาษาคู่สนทนาปัจจุบันจาก LANG_CONFIG พร้อมค่าสำรองเป็นภาษาอังกฤษ
     function getLangInfo() {
       return LANG_CONFIG[partnerLang] || LANG_CONFIG.en;
     }
 
-    function getFontConfig() {
-      return FONT_SIZE_STYLES[fontSizeLevel] || FONT_SIZE_STYLES.lg;
-    }
-
-    function applyThemeUI() {
-      const palette = THEME_PALETTES[currentThemeId] || THEME_PALETTES.ocean;
-      const root = document.documentElement;
-      root.style.setProperty("--bg-outer", palette.outerBg);
-      root.style.setProperty("--surface-start", palette.surfaceStart);
-      root.style.setProperty("--surface-mid", palette.surfaceMid);
-      root.style.setProperty("--surface-end", palette.surfaceEnd);
-      root.style.setProperty("--bar-start", palette.barStart);
-      root.style.setProperty("--bar-end", palette.barEnd);
-      root.style.setProperty("--panel-bg", palette.panelBg);
-      root.style.setProperty("--input-bg", palette.inputBg);
-      root.style.setProperty("--control-bg", palette.controlBg);
-      root.style.setProperty("--control-hover", palette.controlHover);
-      root.style.setProperty("--border-main", palette.borderMain);
-      root.style.setProperty("--bubble-me-start", palette.bubbleMeStart);
-      root.style.setProperty("--bubble-me-end", palette.bubbleMeEnd);
-      root.style.setProperty("--bubble-partner-start", palette.bubblePartnerStart);
-      root.style.setProperty("--bubble-partner-end", palette.bubblePartnerEnd);
-      root.style.setProperty("--menu-bg", palette.menuBg);
-
-      if (themeNameLabel) {
-        themeNameLabel.textContent = palette.name;
+    const UI_TEXTS = {
+      th: {
+        homeSubtitle: "กรุณาเลือกโหมดการใช้งาน",
+        homeUiLangLabel: "ภาษาเมนูแอป / App Language",
+        homeTranslateBtn: "1. แปลภาษา",
+        homePrivateChatBtn: "2. สนทนาส่วนตัว",
+        privateChatBtn: "แชทส่วนตัว",
+        newsModalBtn: "แปลข่าว / ลากวาง",
+        boxBtn: "กล่องครอบข้อความ",
+        sendBtn: "ส่ง",
+        clearBtn: "ล้างแชท",
+        privateModalTitle: "แชทส่วนตัว",
+        privateModalDesc: "ตั้งรหัสห้องส่วนตัวเพื่อแยกห้องสนทนาเฉพาะคุณกับคู่สนทนา",
+        roomLabel: "รหัสห้องแชท",
+        roomPlaceholder: "เช่น 1234 หรือ SMILE-01",
+        leaveBtn: "ออกจากห้อง",
+        randomBtn: "สุ่มรหัสห้อง",
+        joinBtn: "เข้าห้อง",
+        closeBtn: "ปิด",
+        switchModePrefix: "สลับโหมด:",
+        thaiName: "ไทย",
+        inputPlaceholderThToForeign: "พิมพ์ภาษาไทยแล้วกดส่ง → แปลเป็นภาษา{lang}",
+        inputPlaceholderForeignToTh: "พิมพ์ภาษา{lang}แล้วกดส่ง → แปลเป็นภาษาไทย",
+        emptyTitle: "พร้อมแปลภาษาแล้ว",
+        emptyDesc: "พิมพ์ข้อความ ถ่ายภาพ เลือกรูปภาพ หรือลากข่าวจากหน้าเว็บมาวางในกล่องนี้ได้เลย",
+        fontSizeLabel: "ขนาดตัวอักษร",
+        themeLabel: "ธีมสี"
+      },
+      en: {
+        homeSubtitle: "Please select a mode",
+        homeUiLangLabel: "App Language",
+        homeTranslateBtn: "1. Translate",
+        homePrivateChatBtn: "2. Private Chat",
+        privateChatBtn: "Private Chat",
+        newsModalBtn: "News / Drag & Drop",
+        boxBtn: "Text Box Capture",
+        sendBtn: "Send",
+        clearBtn: "Clear Chat",
+        privateModalTitle: "Private Chat",
+        privateModalDesc: "Enter a room code to chat privately with real-time translation",
+        roomLabel: "Room Code",
+        roomPlaceholder: "e.g. 1234 or SMILE-01",
+        leaveBtn: "Leave Room",
+        randomBtn: "Random Code",
+        joinBtn: "Join Room",
+        closeBtn: "Close",
+        switchModePrefix: "Mode:",
+        thaiName: "Thai",
+        inputPlaceholderThToForeign: "Type in Thai & send → Translate to {lang}",
+        inputPlaceholderForeignToTh: "Type in {lang} & send → Translate to Thai",
+        emptyTitle: "Ready to translate",
+        emptyDesc: "Type a message, take a photo, pick an image, or drag news text here.",
+        fontSizeLabel: "Font Size",
+        themeLabel: "Theme"
+      },
+      ja: {
+        homeSubtitle: "モードを選択してください",
+        homeUiLangLabel: "アプリの表示言語",
+        homeTranslateBtn: "1. 翻訳",
+        homePrivateChatBtn: "2. プライベートチャット",
+        privateChatBtn: "チャット",
+        newsModalBtn: "ニュース / ドラッグ",
+        boxBtn: "範囲選択翻訳",
+        sendBtn: "送信",
+        clearBtn: "履歴を消去",
+        privateModalTitle: "プライベートチャット",
+        privateModalDesc: "ルームコードを入力してリアルタイム翻訳チャットを開始します",
+        roomLabel: "ルームコード",
+        roomPlaceholder: "例: 1234 または SMILE-01",
+        leaveBtn: "退出",
+        randomBtn: "ランダム生成",
+        joinBtn: "参加",
+        closeBtn: "閉じる",
+        switchModePrefix: "モード:",
+        thaiName: "タイ語",
+        inputPlaceholderThToForeign: "タイ語を入力して送信 → {lang}に翻訳",
+        inputPlaceholderForeignToTh: "{lang}を入力して送信 → タイ語に翻訳",
+        emptyTitle: "翻訳の準備ができました",
+        emptyDesc: "メッセージを入力、写真を選択、またはニュースをここにドロップしてください。",
+        fontSizeLabel: "文字サイズ",
+        themeLabel: "テーマ"
+      },
+      ko: {
+        homeSubtitle: "모드를 선택해 주세요",
+        homeUiLangLabel: "앱 언어",
+        homeTranslateBtn: "1. 번역",
+        homePrivateChatBtn: "2. 비공개 채팅",
+        privateChatBtn: "비공개 채팅",
+        newsModalBtn: "뉴스 / 드래그",
+        boxBtn: "영역 번역",
+        sendBtn: "전송",
+        clearBtn: "대화 지우기",
+        privateModalTitle: "비공개 채팅",
+        privateModalDesc: "방 코드를 입력하여 실시간 번역 채팅을 시작하세요",
+        roomLabel: "방 코드",
+        roomPlaceholder: "예: 1234 또는 SMILE-01",
+        leaveBtn: "나가기",
+        randomBtn: "랜덤 코드",
+        joinBtn: "입장",
+        closeBtn: "닫기",
+        switchModePrefix: "모드:",
+        thaiName: "태국어",
+        inputPlaceholderThToForeign: "태국어 입력 후 전송 → {lang}로 번역",
+        inputPlaceholderForeignToTh: "{lang} 입력 후 전송 → 태국어로 번역",
+        emptyTitle: "번역 준비 완료",
+        emptyDesc: "메시지를 입력하거나 사진을 선택하거나 뉴스를 여기에 끌어다 놓으세요.",
+        fontSizeLabel: "글자 크기",
+        themeLabel: "테마"
+      },
+      zh: {
+        homeSubtitle: "请选择使用模式",
+        homeUiLangLabel: "应用语言",
+        homeTranslateBtn: "1. 翻译",
+        homePrivateChatBtn: "2. 私密聊天",
+        privateChatBtn: "私密聊天",
+        newsModalBtn: "新闻 / 拖放",
+        boxBtn: "框选翻译",
+        sendBtn: "发送",
+        clearBtn: "清空聊天",
+        privateModalTitle: "私密聊天",
+        privateModalDesc: "输入房间代码即可开始实时翻译聊天",
+        roomLabel: "房间代码",
+        roomPlaceholder: "例如 1234 或 SMILE-01",
+        leaveBtn: "离开房间",
+        randomBtn: "随机代码",
+        joinBtn: "进入房间",
+        closeBtn: "关闭",
+        switchModePrefix: "模式:",
+        thaiName: "泰语",
+        inputPlaceholderThToForeign: "输入泰语并发送 → 翻译为{lang}",
+        inputPlaceholderForeignToTh: "输入{lang}并发送 → 翻译为泰语",
+        emptyTitle: "已准备好翻译",
+        emptyDesc: "请输入消息、拍照、选择图片，或将新闻拖放到此处。",
+        fontSizeLabel: "字体大小",
+        themeLabel: "主题颜色"
       }
-    }
+    };
 
-    function updateSmileDateTime() {
-      if (!smileDateTime) return;
-      const now = new Date();
-      const day = String(now.getDate()).padStart(2, "0");
-      const month = String(now.getMonth() + 1).padStart(2, "0");
-      const year = now.getFullYear();
-      const hours = String(now.getHours()).padStart(2, "0");
-      const minutes = String(now.getMinutes()).padStart(2, "0");
-      const seconds = String(now.getSeconds()).padStart(2, "0");
-      smileDateTime.textContent = `${day}/${month}/${year} ${hours}:${minutes}:${seconds}`;
-    }
-
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#39;");
-    }
-
-    function applyFontSizeUI() {
-      const cfg = getFontConfig();
-      if (fontSizeValue) {
-        fontSizeValue.textContent = cfg.label;
-      }
-      if (chatInput) {
-        chatInput.classList.remove("text-sm", "text-base", "text-lg", "text-xl", "sm:text-base", "sm:text-lg", "sm:text-xl");
-        const parts = cfg.inputClass.split(" ");
-        chatInput.classList.add(...parts);
-      }
-    }
-
-    function updateModeUI() {
-      const langInfo = getLangInfo();
-      if (direction === "th-to-foreign") {
-        toggleModeBtn.textContent = `สลับโหมด: ไทย → ${langInfo.label}`;
-        chatInput.placeholder = `พิมพ์ภาษาไทยแล้วกดส่ง → แปลเป็นภาษา${langInfo.label}`;
-      } else {
-        toggleModeBtn.textContent = `สลับโหมด: ${langInfo.label} → ไทย`;
-        chatInput.placeholder = `พิมพ์ภาษา${langInfo.label}แล้วกดส่ง → แปลเป็นภาษาไทย`;
-      }
-    }
-
-    function fallbackTranslate(text, dir) {
-      const langInfo = getLangInfo();
-      const trimmed = text.trim();
-      if (dir === "th-to-foreign") {
-        const matched = langInfo.phrases.find((p) => trimmed.includes(p.th));
-        return matched ? matched.foreign : `[${langInfo.label}] ${trimmed}`;
-      } else {
-        const lower = trimmed.toLowerCase();
-        const matched = langInfo.phrases.find(
-          (p) => p.foreign.toLowerCase() === lower || lower.includes(p.foreign.toLowerCase())
-        );
-        return matched ? matched.th : `[แปลไทย] ${trimmed}`;
-      }
-    }
-
-    async function translateViaFreeApi(text, dir, langInfo) {
-      const sourceCode = dir === "th-to-foreign" ? "th" : langInfo.code || "en";
-      const targetCode = dir === "th-to-foreign" ? langInfo.code || "en" : "th";
-      const trimmed = text.trim();
-
-      try {
-        const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(trimmed)}&langpair=${encodeURIComponent(sourceCode)}|${encodeURIComponent(targetCode)}`;
-        const res = await fetch(url);
-        if (res.ok) {
-          const data = await res.json();
-          const candidate = data?.responseData?.translatedText?.trim();
-          if (candidate && !/^INVALID LANGUAGE PAIR/i.test(candidate)) {
-            return candidate;
-          }
-        }
-      } catch (_) {}
-
-      try {
-        const lingvaUrl = `https://lingva.ml/api/v1/${encodeURIComponent(sourceCode)}/${encodeURIComponent(targetCode)}/${encodeURIComponent(trimmed)}`;
-        const res = await fetch(lingvaUrl);
-        if (res.ok) {
-          const data = await res.json();
-          const candidate = data?.translation?.trim();
-          if (candidate) {
-            return candidate;
-          }
-        }
-      } catch (_) {}
-
-      return null;
-    }
-
-    async function translateText(text, dir) {
-      const langInfo = { code: partnerLang, ...getLangInfo() };
-      const trimmed = text.trim();
-      if (dir === "th-to-foreign") {
-        const exactPhrase = langInfo.phrases.find((p) => p.th === trimmed);
-        if (exactPhrase) return exactPhrase.foreign;
-      } else {
-        const exactPhrase = langInfo.phrases.find((p) => p.foreign.toLowerCase() === trimmed.toLowerCase());
-        if (exactPhrase) return exactPhrase.th;
-      }
-
-      if (GEMINI_API_KEY) {
-        const sourceLang = dir === "th-to-foreign" ? "Thai" : langInfo.englishName;
-        const targetLang = dir === "th-to-foreign" ? langInfo.englishName : "Thai";
-        const prompt = `Translate the following ${sourceLang} text into natural ${targetLang}. Return ONLY the translated text without explanations or quotes:\n\n${text}`;
-
-        try {
-          const res = await fetch(
-            `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(GEMINI_API_KEY)}`,
-            {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                contents: [{ parts: [{ text: prompt }] }]
-              })
-            }
-          );
-
-          if (res.ok) {
-            const data = await res.json();
-            const translated = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
-            if (translated) return translated;
-          }
-        } catch (_) {}
-      }
-
-      const apiTranslated = await translateViaFreeApi(trimmed, dir, langInfo);
-      if (apiTranslated) {
-        return apiTranslated;
-      }
-
-      return fallbackTranslate(trimmed, dir);
-    }
-
-    function speakText(text, langCode) {
-      if (!("speechSynthesis" in window) || !text) {
-        statusNotice = "อุปกรณ์นี้ไม่รองรับการอ่านออกเสียงข้อความ";
-        renderChat();
-        return;
-      }
-      try {
-        const synth = window.speechSynthesis;
-        if (synth.speaking || synth.pending) {
-          synth.cancel();
-        }
-        const cleanText = String(text).replace(/^\[แปลไทย\]\s*/i, "").trim();
-        const utter = new SpeechSynthesisUtterance(cleanText);
-        const targetLang = String(langCode || "th-TH");
-        utter.lang = targetLang;
-        utter.rate = 1;
-        utter.pitch = 1;
-
-        if (typeof synth.getVoices === "function") {
-          const voices = synth.getVoices() || [];
-          const baseLang = targetLang.split("-")[0].toLowerCase();
-          const matchedVoice =
-            voices.find((v) => String(v.lang || "").toLowerCase().replace("_", "-") === targetLang.toLowerCase()) ||
-            voices.find((v) => String(v.lang || "").toLowerCase().startsWith(baseLang));
-          if (matchedVoice) {
-            utter.voice = matchedVoice;
-          }
-        }
-
-        utter.onerror = () => {
-          statusNotice = "ไม่สามารถเล่นเสียงอ่านได้ในขณะนี้";
-          renderChat();
-        };
-
-        setTimeout(() => {
-          try {
-            synth.speak(utter);
-          } catch (_) {}
-        }, 30);
-      } catch (_) {
-        statusNotice = "ไม่สามารถเล่นเสียงอ่านได้ในขณะนี้";
-        renderChat();
-      }
-    }
-
-    function renderChat() {
-      if (!chatBox) return;
-      const fontCfg = getFontConfig();
-      const noticeHtml = statusNotice
-        ? `<div class="rounded-xl bg-sky-900/90 border border-sky-300 px-3 py-2 text-xs sm:text-sm font-bold text-sky-100">${escapeHtml(statusNotice)}</div>`
-        : "";
-
-      if (messages.length === 0) {
-        chatBox.innerHTML = `
-          ${noticeHtml}
-          <div class="h-full min-h-[160px] flex items-center justify-center text-center px-4">
-            <p class="text-sm sm:text-base font-bold text-white/90">
-              พิมพ์ข้อความแล้วกดส่งเพื่อเริ่มแปลภาษา
-            </p>
-          </div>
-        `;
-        return;
-      }
-
-      const itemsHtml = messages
-        .map((msg, idx) => {
-          const isMe = msg.sender === "me";
-          const bubbleClass = isMe ? "bubble-me-ocean ml-auto" : "bubble-partner-ocean mr-auto";
-          const alignClass = isMe ? "justify-end" : "justify-start";
-          const speakerBtnHtml = msg.canSpeak
-            ? `
-                  <button
-                    type="button"
-                    data-speak-index="${idx}"
-                    title="ฟังเสียงอ่าน"
-                    aria-label="ฟังเสียงอ่าน"
-                    class="shrink-0 p-1.5 rounded-xl bg-sky-900/70 hover:bg-sky-900 border border-sky-200/80 text-white cursor-pointer"
-                  >
-                    <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
-                    </svg>
-                  </button>`
-            : "";
-
-          return `
-            <div class="flex ${alignClass}">
-              <div class="max-w-[85%] rounded-2xl ${bubbleClass} border theme-bubble-border px-3.5 py-2.5 shadow-sm">
-                <div class="flex items-start justify-between gap-2">
-                  <div class="${fontCfg.translatedClass} font-bold text-white break-words">${escapeHtml(msg.translated)}</div>${speakerBtnHtml}
-                </div>
-                <div class="${fontCfg.originalClass} font-bold text-sky-100/95 mt-1 break-words">${escapeHtml(msg.original)}</div>
-              </div>
-            </div>
-          `;
-        })
-        .join("");
-
-      chatBox.innerHTML = `${noticeHtml}${itemsHtml}`;
-      chatBox.scrollTop = chatBox.scrollHeight;
-    }
-
-    async function handleSend(rawText) {
-      if (isSending) return;
-      const text = String(rawText || "").trim();
-      if (!text) return;
-
-      isSending = true;
-      statusNotice = "";
-      chatInput.value = "";
-
-      const currentDir = direction;
-      const langInfo = getLangInfo();
-      const canSpeak = currentDir === "th-to-foreign";
-      const speakLang = canSpeak ? langInfo.voiceLang : null;
-      const sender = currentDir === "th-to-foreign" ? "me" : "partner";
-
-      messages.push({
-        sender,
-        original: text,
-        translated: "กำลังแปล...",
-        speakLang,
-        canSpeak
-      });
-      renderChat();
-
-      const msgIdx = messages.length - 1;
-      const translated = await translateText(text, currentDir);
-
-      if (messages[msgIdx]) {
-        messages[msgIdx].translated = translated;
-      }
-      isSending = false;
+    function applyUiLanguage() {
+      const t = UI_TEXTS[uiLang] || UI_TEXTS.th;
+      const homeSubtitleEl = document.querySelector("#homeScreenOverlay p");
+      if (homeSubtitleEl) homeSubtitleEl.textContent = t.homeSubtitle;
+      const homeUiLangLabelEl = document.getElementById("homeUiLangLabel");
+      if (homeUiLangLabelEl) homeUiLangLabelEl.textContent = t.homeUiLangLabel;
+      const homeTranslateBtnLabel = document.getElementById("homeTranslateBtnLabel");
+      if (homeTranslateBtnLabel) homeTranslateBtnLabel.textContent = t.homeTranslateBtn;
+      const homePrivateChatBtnLabel = document.getElementById("homePrivateChatBtnLabel");
+      if (homePrivateChatBtnLabel) homePrivateChatBtnLabel.textContent = t.homePrivateChatBtn;
+      if (openNewsModalBtn) openNewsModalBtn.textContent = t.newsModalBtn;
+      if (boxTranslateModeBtn && !isScreenBoxSelecting) boxTranslateModeBtn.textContent = t.boxBtn;
+      const sendBtnEl = document.getElementById("sendBtn");
+      if (sendBtnEl) sendBtnEl.textContent = t.sendBtn;
+      if (clearBtn) clearBtn.textContent = t.clearBtn;
+      if (privateChatBtn && !activePrivateRoom) privateChatBtn.textContent = t.privateChatBtn;
+      const privTitle = document.querySelector("#privateChatModal h2");
+      if (privTitle) privTitle.textContent = t.privateModalTitle;
+      const privDesc = document.querySelector("#privateChatModal p");
+      if (privDesc) privDesc.textContent = t.privateModalDesc;
+      const roomLbl = document.querySelector('label[for="privateRoomInput"]');
+      if (roomLbl) roomLbl.textContent = t.roomLabel;
+      if (privateRoomInput) privateRoomInput.placeholder = t.roomPlaceholder;
+      if (leavePrivateRoomBtn) leavePrivateRoomBtn.textContent = t.leaveBtn;
+      if (createRandomRoomBtn) createRandomRoomBtn.textContent = t.randomBtn;
+      if (joinPrivateRoomBtn) joinPrivateRoomBtn.textContent = t.joinBtn;
+      if (closePrivateChatModalBtn) closePrivateChatModalBtn.textContent = t.closeBtn;
+      const fontSizeLabelEl = fontSizeBtn ? fontSizeBtn.querySelector("span:first-child") : null;
+      if (fontSizeLabelEl) fontSizeLabelEl.textContent = t.fontSizeLabel;
+      const themeLabelEl = document.querySelector("#settingsMenu .space-y-1\\.5 > div > span:first-child");
+      if (themeLabelEl) themeLabelEl.textContent = t.themeLabel;
+      updateModeUI();
       renderChat();
     }
 
@@ -994,6 +1247,9 @@
     partnerLangSelect.addEventListener("change", (e) => {
       closeSettingsMenu();
       partnerLang = e.target.value;
+      if (homePartnerLangSelect) {
+        homePartnerLangSelect.value = partnerLang;
+      }
       updateModeUI();
       chatInput.focus();
     });
@@ -1062,13 +1318,839 @@
       });
     }
 
+    function openNewsModal(prefillText = "") {
+      closeSettingsMenu();
+      if (!newsModal) return;
+      newsModal.classList.remove("hidden");
+      if (newsTextArea) {
+        if (prefillText) newsTextArea.value = prefillText;
+        newsTextArea.focus();
+      }
+    }
+
+    function closeNewsModal() {
+      if (newsModal) newsModal.classList.add("hidden");
+    }
+
+    if (openNewsModalBtn) {
+      openNewsModalBtn.addEventListener("click", () => openNewsModal());
+    }
+    if (closeNewsModalBtn) {
+      closeNewsModalBtn.addEventListener("click", closeNewsModal);
+    }
+    if (newsModal) {
+      newsModal.addEventListener("click", (e) => {
+        if (e.target === newsModal) closeNewsModal();
+      });
+    }
+    if (selectNewsFileBtn && newsFileInput) {
+      selectNewsFileBtn.addEventListener("click", () => newsFileInput.click());
+      newsFileInput.addEventListener("change", async (e) => {
+        const file = e.target.files && e.target.files[0];
+        newsFileInput.value = "";
+        if (!file) return;
+        const extracted = await readDroppedOrSelectedNewsFile(file);
+        if (newsTextArea) newsTextArea.value = extracted;
+      });
+    }
+    if (translateNewsBtn && newsTextArea) {
+      translateNewsBtn.addEventListener("click", () => {
+        const content = newsTextArea.value.trim();
+        if (!content) return;
+        newsTextArea.value = "";
+        closeNewsModal();
+        handleSend(content);
+      });
+    }
+
+    // ระบบโหมดกล่องครอบข้อความ: รองรับทั้งการครอบข้อความที่ไฮไลต์/พิมพ์ในหน้าจอ และครอบกรอบบนรูปภาพ/แคปหน้าจอ
+    let isScreenBoxSelecting = false;
+    let screenBoxStart = null;
+    let isImageCropping = false;
+    let imageCropStart = null;
+    let activeCropRect = null;
+
+    function openCaptureBoxModal(initialText = "") {
+      closeSettingsMenu();
+      if (!captureBoxModal) return;
+      captureBoxModal.classList.remove("hidden");
+      if (captureBoxTextArea) {
+        if (initialText) {
+          captureBoxTextArea.value = initialText;
+        } else if (!captureBoxTextArea.value.trim()) {
+          // ดึงข้อความที่ผู้ใช้กำลังเลือกไว้บนหน้าเว็บมาใส่ให้อัตโนมัติหากมี
+          const selectedStr = window.getSelection ? String(window.getSelection().toString() || "").trim() : "";
+          if (selectedStr) {
+            captureBoxTextArea.value = selectedStr;
+          }
+        }
+        captureBoxTextArea.focus();
+      }
+    }
+
+    function closeCaptureBoxModal() {
+      isImageCropping = false;
+      if (captureBoxModal) {
+        captureBoxModal.classList.add("hidden");
+      }
+    }
+
+    function setScreenBoxMode(enabled) {
+      isScreenBoxSelecting = Boolean(enabled);
+      if (selectionBox && !isScreenBoxSelecting) {
+        selectionBox.classList.add("hidden");
+      }
+      if (boxTranslateModeBtn) {
+        const t = UI_TEXTS[uiLang] || UI_TEXTS.th;
+        boxTranslateModeBtn.textContent = isScreenBoxSelecting ? "ยกเลิกครอบกรอบ" : t.boxBtn;
+      }
+    }
+
+    function hideHomeScreen() {
+      if (homeScreenOverlay) {
+        homeScreenOverlay.classList.add("hidden");
+      }
+    }
+
+    function showHomeScreen() {
+      closeSettingsMenu();
+      setScreenBoxMode(false);
+      if (homePartnerLangSelect) {
+        homePartnerLangSelect.value = uiLang;
+      }
+      if (homeScreenOverlay) {
+        homeScreenOverlay.classList.remove("hidden");
+      }
+    }
+
+    function applyHomeModeVisibility(mode) {
+      const isPrivate = mode === "private";
+      if (privateChatBtn) privateChatBtn.classList.toggle("hidden", !isPrivate);
+      if (openNewsModalBtn) openNewsModalBtn.classList.toggle("hidden", isPrivate);
+      if (boxTranslateModeBtn) boxTranslateModeBtn.classList.toggle("hidden", isPrivate);
+    }
+
+    if (homePartnerLangSelect) {
+      homePartnerLangSelect.addEventListener("change", (e) => {
+        uiLang = e.target.value || "th";
+        applyUiLanguage();
+        updateSmileDateTime();
+      });
+    }
+
+    if (homeTranslateBtn) {
+      homeTranslateBtn.addEventListener("click", () => {
+        applyHomeModeVisibility("translate");
+        hideHomeScreen();
+        if (chatInput) chatInput.focus();
+      });
+    }
+
+    if (homePrivateChatBtn) {
+      homePrivateChatBtn.addEventListener("click", () => {
+        applyHomeModeVisibility("private");
+        hideHomeScreen();
+        openPrivateChatModal();
+      });
+    }
+
+    if (backToHomeBtn) {
+      backToHomeBtn.addEventListener("click", showHomeScreen);
+    }
+
+    function updateModeUI() {
+      const langInfo = getLangInfo();
+      const t = UI_TEXTS[uiLang] || UI_TEXTS.th;
+      const targetName = uiLang === "th" ? langInfo.label : langInfo.englishName;
+      if (direction === "th-to-foreign") {
+        if (toggleModeBtn) {
+          toggleModeBtn.textContent = `${t.switchModePrefix} ${t.thaiName} → ${targetName}`;
+        }
+        if (chatInput) {
+          chatInput.placeholder = t.inputPlaceholderThToForeign.replace("{lang}", targetName);
+        }
+      } else {
+        if (toggleModeBtn) {
+          toggleModeBtn.textContent = `${t.switchModePrefix} ${targetName} → ${t.thaiName}`;
+        }
+        if (chatInput) {
+          chatInput.placeholder = t.inputPlaceholderForeignToTh.replace("{lang}", targetName);
+        }
+      }
+    }
+
+    function collectTextInsideRect(rect) {
+      const collected = [];
+      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+        acceptNode(node) {
+          if (!node || !node.nodeValue || !node.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
+          const parentEl = node.parentElement;
+          if (!parentEl) return NodeFilter.FILTER_REJECT;
+          if (parentEl.closest("#selectionBox, #globalDropOverlay, script, style")) {
+            return NodeFilter.FILTER_REJECT;
+          }
+          return NodeFilter.FILTER_ACCEPT;
+        }
+      });
+
+      let currentNode = walker.nextNode();
+      while (currentNode) {
+        const range = document.createRange();
+        range.selectNodeContents(currentNode);
+        const clientRects = range.getClientRects();
+        let intersects = false;
+        for (let i = 0; i < clientRects.length; i += 1) {
+          const r = clientRects[i];
+          if (r.width <= 0 || r.height <= 0) continue;
+          const overlaps =
+            r.left < rect.right &&
+            r.right > rect.left &&
+            r.top < rect.bottom &&
+            r.bottom > rect.top;
+          if (overlaps) {
+            intersects = true;
+            break;
+          }
+        }
+        if (intersects) {
+          collected.push(currentNode.nodeValue.trim());
+        }
+        currentNode = walker.nextNode();
+      }
+
+      return collected.join(" ").replace(/\s+/g, " ").trim();
+    }
+
+    async function cropImageFileToBlob(file, normRect) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        const url = URL.createObjectURL(file);
+        img.onload = () => {
+          try {
+            const sx = Math.max(0, Math.floor(normRect.x * img.naturalWidth));
+            const sy = Math.max(0, Math.floor(normRect.y * img.naturalHeight));
+            const sw = Math.max(1, Math.floor(normRect.w * img.naturalWidth));
+            const sh = Math.max(1, Math.floor(normRect.h * img.naturalHeight));
+            const canvas = document.createElement("canvas");
+            canvas.width = sw;
+            canvas.height = sh;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, sx, sy, sw, sh, 0, 0, sw, sh);
+            canvas.toBlob((blob) => {
+              URL.revokeObjectURL(url);
+              if (blob) resolve(blob);
+              else reject(new Error("CROP_FAILED"));
+            }, file.type || "image/png");
+          } catch (err) {
+            URL.revokeObjectURL(url);
+            reject(err);
+          }
+        };
+        img.onerror = () => {
+          URL.revokeObjectURL(url);
+          reject(new Error("IMAGE_LOAD_FAILED"));
+        };
+        img.src = url;
+      });
+    }
+
+    if (boxTranslateModeBtn) {
+      boxTranslateModeBtn.addEventListener("click", () => {
+        if (isScreenBoxSelecting) {
+          setScreenBoxMode(false);
+        } else {
+          setScreenBoxMode(true);
+        }
+      });
+    }
+
+    if (closeCaptureBoxModalBtn) {
+      closeCaptureBoxModalBtn.addEventListener("click", closeCaptureBoxModal);
+    }
+
+    if (captureBoxModal) {
+      captureBoxModal.addEventListener("click", (e) => {
+        if (e.target === captureBoxModal) closeCaptureBoxModal();
+      });
+    }
+
+    if (pickCaptureImageBtn && captureSourceImageInput) {
+      pickCaptureImageBtn.addEventListener("click", () => {
+        captureSourceImageInput.click();
+      });
+      captureSourceImageInput.addEventListener("change", (e) => {
+        const file = e.target.files && e.target.files[0];
+        captureSourceImageInput.value = "";
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          if (cropTargetImage && imageCropStage) {
+            cropTargetImage.src = String(reader.result || "");
+            imageCropStage.classList.remove("hidden");
+            if (cropOverlayRect) cropOverlayRect.classList.add("hidden");
+            activeCropRect = null;
+          }
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    if (startScreenBoxBtn) {
+      startScreenBoxBtn.addEventListener("click", () => {
+        closeCaptureBoxModal();
+        setScreenBoxMode(true);
+      });
+    }
+
+    if (imageCropStage && cropTargetImage && cropOverlayRect) {
+      imageCropStage.addEventListener("pointerdown", (e) => {
+        if (!cropTargetImage.src) return;
+        const stageRect = imageCropStage.getBoundingClientRect();
+        isImageCropping = true;
+        imageCropStart = {
+          x: Math.max(0, Math.min(stageRect.width, e.clientX - stageRect.left)),
+          y: Math.max(0, Math.min(stageRect.height, e.clientY - stageRect.top))
+        };
+        cropOverlayRect.style.left = `${imageCropStart.x}px`;
+        cropOverlayRect.style.top = `${imageCropStart.y}px`;
+        cropOverlayRect.style.width = "0px";
+        cropOverlayRect.style.height = "0px";
+        cropOverlayRect.classList.remove("hidden");
+      });
+
+      window.addEventListener("pointermove", (e) => {
+        if (!isImageCropping || !imageCropStart) return;
+        const stageRect = imageCropStage.getBoundingClientRect();
+        const currX = Math.max(0, Math.min(stageRect.width, e.clientX - stageRect.left));
+        const currY = Math.max(0, Math.min(stageRect.height, e.clientY - stageRect.top));
+        const left = Math.min(imageCropStart.x, currX);
+        const top = Math.min(imageCropStart.y, currY);
+        const width = Math.abs(currX - imageCropStart.x);
+        const height = Math.abs(currY - imageCropStart.y);
+        cropOverlayRect.style.left = `${left}px`;
+        cropOverlayRect.style.top = `${top}px`;
+        cropOverlayRect.style.width = `${width}px`;
+        cropOverlayRect.style.height = `${height}px`;
+      });
+
+      window.addEventListener("pointerup", async (e) => {
+        if (!isImageCropping || !imageCropStart) return;
+        isImageCropping = false;
+        const stageRect = imageCropStage.getBoundingClientRect();
+        const imgRect = cropTargetImage.getBoundingClientRect();
+        const currX = Math.max(0, Math.min(stageRect.width, e.clientX - stageRect.left));
+        const currY = Math.max(0, Math.min(stageRect.height, e.clientY - stageRect.top));
+        const left = Math.min(imageCropStart.x, currX) + stageRect.left;
+        const top = Math.min(imageCropStart.y, currY) + stageRect.top;
+        const right = Math.max(imageCropStart.x, currX) + stageRect.left;
+        const bottom = Math.max(imageCropStart.y, currY) + stageRect.top;
+        imageCropStart = null;
+
+        if (right - left < 12 || bottom - top < 12) return;
+        if (imgRect.width <= 0 || imgRect.height <= 0) return;
+
+        const normX = Math.max(0, Math.min(1, (left - imgRect.left) / imgRect.width));
+        const normY = Math.max(0, Math.min(1, (top - imgRect.top) / imgRect.height));
+        const normW = Math.max(0.01, Math.min(1 - normX, (right - left) / imgRect.width));
+        const normH = Math.max(0.01, Math.min(1 - normY, (bottom - top) / imgRect.height));
+        activeCropRect = { x: normX, y: normY, w: normW, h: normH };
+
+        try {
+          const resp = await fetch(cropTargetImage.src);
+          const srcBlob = await resp.blob();
+          const croppedBlob = await cropImageFileToBlob(srcBlob, activeCropRect);
+          if (captureBoxTextArea) {
+            captureBoxTextArea.value = "กำลังอ่านข้อความจากกรอบที่ครอบ...";
+          }
+          const extracted = await extractTextFromImage(croppedBlob, direction);
+          if (captureBoxTextArea) {
+            captureBoxTextArea.value = extracted || "";
+          }
+          if (extracted) {
+            closeCaptureBoxModal();
+            await handleSend(extracted);
+          } else {
+            statusNotice = "ไม่พบข้อความในกรอบที่ครอบ ลองลากกรอบใหม่หรือพิมพ์ข้อความในกล่องได้เลยครับ";
+            renderChat();
+          }
+        } catch (_) {
+          statusNotice = "ไม่สามารถอ่านข้อความจากกรอบรูปภาพได้ในขณะนี้";
+          renderChat();
+        }
+      });
+    }
+
+    if (clearCaptureBoxBtn && captureBoxTextArea) {
+      clearCaptureBoxBtn.addEventListener("click", () => {
+        captureBoxTextArea.value = "";
+        activeCropRect = null;
+        if (cropOverlayRect) cropOverlayRect.classList.add("hidden");
+        captureBoxTextArea.focus();
+      });
+    }
+
+    if (translateCaptureBoxBtn && captureBoxTextArea) {
+      translateCaptureBoxBtn.addEventListener("click", async () => {
+        const text = captureBoxTextArea.value.trim();
+        if (!text) return;
+        captureBoxTextArea.value = "";
+        closeCaptureBoxModal();
+        await handleSend(text);
+      });
+    }
+
+    window.addEventListener("pointerdown", (e) => {
+      if (!isScreenBoxSelecting || !selectionBox) return;
+      if (e.target.closest("#boxTranslateModeBtn")) return;
+      e.preventDefault();
+      screenBoxStart = { x: e.clientX, y: e.clientY };
+      selectionBox.style.left = `${e.clientX}px`;
+      selectionBox.style.top = `${e.clientY}px`;
+      selectionBox.style.width = "0px";
+      selectionBox.style.height = "0px";
+      selectionBox.classList.remove("hidden");
+    });
+
+    window.addEventListener("pointermove", (e) => {
+      if (!isScreenBoxSelecting || !screenBoxStart || !selectionBox) return;
+      const left = Math.min(screenBoxStart.x, e.clientX);
+      const top = Math.min(screenBoxStart.y, e.clientY);
+      const width = Math.abs(e.clientX - screenBoxStart.x);
+      const height = Math.abs(e.clientY - screenBoxStart.y);
+      selectionBox.style.left = `${left}px`;
+      selectionBox.style.top = `${top}px`;
+      selectionBox.style.width = `${width}px`;
+      selectionBox.style.height = `${height}px`;
+    });
+
+    window.addEventListener("pointerup", async (e) => {
+      if (!isScreenBoxSelecting || !screenBoxStart || !selectionBox) return;
+      const left = Math.min(screenBoxStart.x, e.clientX);
+      const top = Math.min(screenBoxStart.y, e.clientY);
+      const right = Math.max(screenBoxStart.x, e.clientX);
+      const bottom = Math.max(screenBoxStart.y, e.clientY);
+      screenBoxStart = null;
+      setScreenBoxMode(false);
+
+      if (right - left < 10 || bottom - top < 10) {
+        openCaptureBoxModal();
+        return;
+      }
+
+      const boxedText = collectTextInsideRect({ left, top, right, bottom });
+      if (boxedText) {
+        await handleSend(boxedText);
+      } else {
+        openCaptureBoxModal();
+      }
+    });
+
+    window.addEventListener("drop", async (e) => {
+      if (!hasDroppableContent(e)) return;
+      e.preventDefault();
+      hideDropOverlay();
+      if (chatBox) {
+        chatBox.classList.remove("ring-4", "ring-white/80");
+      }
+      // หากวางลงในช่องพิมพ์ข่าวโดยตรง ให้ไปใส่ในช่องข่าวแทนการส่งทันที
+      if (newsTextArea && e.target === newsTextArea) {
+        const files = e.dataTransfer && e.dataTransfer.files;
+        if (files && files.length > 0) {
+          const extracted = await readDroppedOrSelectedNewsFile(files[0]);
+          if (extracted) newsTextArea.value = extracted;
+        }
+        return;
+      }
+      await handleDropDataTransfer(e.dataTransfer);
+    });
+
+    if (newsTextArea) {
+      newsTextArea.addEventListener("drop", async (e) => {
+        const files = e.dataTransfer && e.dataTransfer.files;
+        if (files && files.length > 0) {
+          e.preventDefault();
+          const extracted = await readDroppedOrSelectedNewsFile(files[0]);
+          if (extracted) newsTextArea.value = extracted;
+        }
+      });
+    }
+
+    function openPrivateChatModal() {
+      closeSettingsMenu();
+      if (!privateChatModal) return;
+      privateChatModal.classList.remove("hidden");
+      if (privateRoomInput) {
+        privateRoomInput.value = activePrivateRoom;
+        privateRoomInput.focus();
+      }
+      if (privateRoomStatus) {
+        if (activePrivateRoom) {
+          privateRoomStatus.textContent = `กำลังอยู่ในห้อง: ${activePrivateRoom}`;
+          privateRoomStatus.classList.remove("hidden");
+        } else {
+          privateRoomStatus.classList.add("hidden");
+        }
+      }
+    }
+
+    function closePrivateChatModal() {
+      if (privateChatModal) privateChatModal.classList.add("hidden");
+    }
+
+    function updatePrivateChatButtonUI() {
+      if (!privateChatBtn) return;
+      if (activePrivateRoom) {
+        privateChatBtn.textContent = `แชทส่วนตัว: ${activePrivateRoom}`;
+        privateChatBtn.classList.remove("bg-indigo-700", "hover:bg-indigo-600");
+        privateChatBtn.classList.add("bg-emerald-700", "hover:bg-emerald-600");
+      } else {
+        privateChatBtn.textContent = "แชทส่วนตัว";
+        privateChatBtn.classList.remove("bg-emerald-700", "hover:bg-emerald-600");
+        privateChatBtn.classList.add("bg-indigo-700", "hover:bg-indigo-600");
+      }
+    }
+
+    if (privateChatBtn) {
+      privateChatBtn.addEventListener("click", openPrivateChatModal);
+    }
+    if (closePrivateChatModalBtn) {
+      closePrivateChatModalBtn.addEventListener("click", closePrivateChatModal);
+    }
+    if (privateChatModal) {
+      privateChatModal.addEventListener("click", (e) => {
+        if (e.target === privateChatModal) closePrivateChatModal();
+      });
+    }
+    if (createRandomRoomBtn && privateRoomInput) {
+      createRandomRoomBtn.addEventListener("click", () => {
+        const randomCode = `SMILE-${Math.floor(1000 + Math.random() * 9000)}`;
+        privateRoomInput.value = randomCode;
+        privateRoomInput.focus();
+      });
+    }
+    if (joinPrivateRoomBtn && privateRoomInput) {
+      joinPrivateRoomBtn.addEventListener("click", () => {
+        const code = privateRoomInput.value.trim();
+        if (!code) {
+          if (privateRoomStatus) {
+            privateRoomStatus.textContent = "กรุณากรอกรหัสห้องก่อนกดเข้าห้อง";
+            privateRoomStatus.classList.remove("hidden");
+          }
+          return;
+        }
+        activePrivateRoom = code;
+        messages = [];
+        statusNotice = `เข้าสู่ห้องแชทส่วนตัว: ${activePrivateRoom} (ส่งรหัสนี้ให้เพื่อนกรอกเพื่อคุยข้ามเครื่องได้ทันที)`;
+        if (window.smileRealtime && window.smileRealtime.isReady()) {
+          window.smileRealtime.subscribeRoom(activePrivateRoom, (roomMsgs) => {
+            const myUid = window.smileRealtime.getUserId();
+            messages = roomMsgs.map((m) => ({
+              sender: m.senderUid === myUid ? "me" : "partner",
+              original: m.original || "",
+              translated: m.translated || "",
+              speakLang: m.speakLang || null,
+              canSpeak: Boolean(m.canSpeak)
+            }));
+            renderChat();
+          });
+        }
+        updatePrivateChatButtonUI();
+        closePrivateChatModal();
+        renderChat();
+      });
+    }
+    if (leavePrivateRoomBtn) {
+      leavePrivateRoomBtn.addEventListener("click", () => {
+        if (window.smileRealtime) {
+          window.smileRealtime.unsubscribeRoom();
+        }
+        activePrivateRoom = "";
+        messages = [];
+        statusNotice = "ออกจากห้องแชทส่วนตัวแล้ว";
+        updatePrivateChatButtonUI();
+        closePrivateChatModal();
+        renderChat();
+      });
+    }
+
     clearBtn.addEventListener("click", clearAllData);
     window.addEventListener("pagehide", clearAllData);
     window.addEventListener("beforeunload", clearAllData);
 
+    const THEME_PALETTES = {
+      ocean: {
+        name: "ฟ้าน้ำทะเล",
+        vars: {
+          "--bg-outer": "#082f49",
+          "--surface-start": "#075985",
+          "--surface-mid": "#0284c7",
+          "--surface-end": "#38bdf8",
+          "--bar-start": "#0c4a6e",
+          "--bar-end": "#0369a1",
+          "--panel-bg": "rgba(7, 89, 133, 0.88)",
+          "--input-bg": "#082f49",
+          "--control-bg": "#075985",
+          "--control-hover": "#0369a1",
+          "--border-main": "#7dd3fc",
+          "--bubble-me-start": "#0369a1",
+          "--bubble-me-end": "#0284c7",
+          "--bubble-partner-start": "#0e7490",
+          "--bubble-partner-end": "#06b6d4",
+          "--menu-bg": "rgba(8, 47, 73, 0.97)"
+        }
+      },
+      emerald: {
+        name: "มรกต",
+        vars: {
+          "--bg-outer": "#022c22",
+          "--surface-start": "#065f46",
+          "--surface-mid": "#059669",
+          "--surface-end": "#34d399",
+          "--bar-start": "#064e3b",
+          "--bar-end": "#047857",
+          "--panel-bg": "rgba(6, 95, 70, 0.88)",
+          "--input-bg": "#022c22",
+          "--control-bg": "#065f46",
+          "--control-hover": "#047857",
+          "--border-main": "#6ee7b7",
+          "--bubble-me-start": "#047857",
+          "--bubble-me-end": "#059669",
+          "--bubble-partner-start": "#0f766e",
+          "--bubble-partner-end": "#14b8a6",
+          "--menu-bg": "rgba(2, 44, 34, 0.97)"
+        }
+      },
+      violet: {
+        name: "ม่วงคราม",
+        vars: {
+          "--bg-outer": "#2e1065",
+          "--surface-start": "#5b21b6",
+          "--surface-mid": "#7c3aed",
+          "--surface-end": "#a78bfa",
+          "--bar-start": "#4c1d95",
+          "--bar-end": "#6d28d9",
+          "--panel-bg": "rgba(91, 33, 182, 0.88)",
+          "--input-bg": "#2e1065",
+          "--control-bg": "#5b21b6",
+          "--control-hover": "#6d28d9",
+          "--border-main": "#c4b5fd",
+          "--bubble-me-start": "#6d28d9",
+          "--bubble-me-end": "#7c3aed",
+          "--bubble-partner-start": "#4338ca",
+          "--bubble-partner-end": "#6366f1",
+          "--menu-bg": "rgba(46, 16, 101, 0.97)"
+        }
+      },
+      sunset: {
+        name: "ตะวันตกดิน",
+        vars: {
+          "--bg-outer": "#431407",
+          "--surface-start": "#9a3412",
+          "--surface-mid": "#ea580c",
+          "--surface-end": "#fb923c",
+          "--bar-start": "#7c2d12",
+          "--bar-end": "#c2410c",
+          "--panel-bg": "rgba(154, 52, 18, 0.88)",
+          "--input-bg": "#431407",
+          "--control-bg": "#9a3412",
+          "--control-hover": "#c2410c",
+          "--border-main": "#fdba74",
+          "--bubble-me-start": "#c2410c",
+          "--bubble-me-end": "#ea580c",
+          "--bubble-partner-start": "#b45309",
+          "--bubble-partner-end": "#f59e0b",
+          "--menu-bg": "rgba(67, 20, 7, 0.97)"
+        }
+      },
+      berry: {
+        name: "เบอร์รี่",
+        vars: {
+          "--bg-outer": "#500724",
+          "--surface-start": "#9d174d",
+          "--surface-mid": "#db2777",
+          "--surface-end": "#f472b6",
+          "--bar-start": "#831843",
+          "--bar-end": "#be185d",
+          "--panel-bg": "rgba(157, 23, 77, 0.88)",
+          "--input-bg": "#500724",
+          "--control-bg": "#9d174d",
+          "--control-hover": "#be185d",
+          "--border-main": "#f9a8d4",
+          "--bubble-me-start": "#be185d",
+          "--bubble-me-end": "#db2777",
+          "--bubble-partner-start": "#a21caf",
+          "--bubble-partner-end": "#d946ef",
+          "--menu-bg": "rgba(80, 7, 36, 0.97)"
+        }
+      },
+      midnight: {
+        name: "เทาดำ",
+        vars: {
+          "--bg-outer": "#0f172a",
+          "--surface-start": "#1e293b",
+          "--surface-mid": "#334155",
+          "--surface-end": "#475569",
+          "--bar-start": "#0f172a",
+          "--bar-end": "#1e293b",
+          "--panel-bg": "rgba(30, 41, 59, 0.9)",
+          "--input-bg": "#0f172a",
+          "--control-bg": "#1e293b",
+          "--control-hover": "#334155",
+          "--border-main": "#94a3b8",
+          "--bubble-me-start": "#334155",
+          "--bubble-me-end": "#475569",
+          "--bubble-partner-start": "#1e293b",
+          "--bubble-partner-end": "#334155",
+          "--menu-bg": "rgba(15, 23, 42, 0.97)"
+        }
+      }
+    };
+
+    function applyThemeUI() {
+      const palette = THEME_PALETTES[currentThemeId] || THEME_PALETTES.ocean;
+      const root = document.documentElement;
+      if (root && palette && palette.vars) {
+        Object.entries(palette.vars).forEach(([key, value]) => {
+          root.style.setProperty(key, value);
+        });
+      }
+      const themeNameLabelEl = document.getElementById("themeNameLabel");
+      if (themeNameLabelEl) {
+        themeNameLabelEl.textContent = palette.name;
+      }
+      const themeMeta = document.querySelector('meta[name="theme-color"]');
+      if (themeMeta && palette.vars["--bg-outer"]) {
+        themeMeta.setAttribute("content", palette.vars["--bg-outer"]);
+      }
+    }
+
+    // คืนค่า config ขนาดตัวอักษรตามระดับที่เลือก
+    function getFontConfig() {
+      if (fontSizeLevel === "md") {
+        return { label: "ก ปกติ", originalClass: "text-xs sm:text-sm", translatedClass: "text-sm sm:text-base" };
+      }
+      if (fontSizeLevel === "xl") {
+        return { label: "ก++ ใหญ่มาก", originalClass: "text-base sm:text-lg", translatedClass: "text-lg sm:text-xl" };
+      }
+      return { label: "ก+ ใหญ่", originalClass: "text-sm sm:text-base", translatedClass: "text-base sm:text-lg" };
+    }
+
+    // อัปเดตป้ายขนาดตัวอักษรและคลาสของช่องพิมพ์ให้สอดคล้องกับระดับปัจจุบัน
+    function applyFontSizeUI() {
+      const cfg = getFontConfig();
+      const fontSizeValueEl = document.getElementById("fontSizeValue");
+      if (fontSizeValueEl) {
+        fontSizeValueEl.textContent = cfg.label;
+      }
+      if (chatInput) {
+        chatInput.classList.remove("text-sm", "text-base", "text-lg", "sm:text-base", "sm:text-lg", "sm:text-xl");
+        if (fontSizeLevel === "md") {
+          chatInput.classList.add("text-sm", "sm:text-base");
+        } else if (fontSizeLevel === "xl") {
+          chatInput.classList.add("text-lg", "sm:text-xl");
+        } else {
+          chatInput.classList.add("text-base", "sm:text-lg");
+        }
+      }
+    }
+
+    // แสดงรายการข้อความแชท สถานะแจ้งเตือน และข้อความแนะนำเมื่อยังไม่มีข้อความ
+    function renderChat() {
+      if (!chatBox) return;
+      const cfg = getFontConfig();
+      const t = UI_TEXTS[uiLang] || UI_TEXTS.th;
+      chatBox.innerHTML = "";
+
+      if (statusNotice) {
+        const noticeEl = document.createElement("div");
+        noticeEl.className = "px-3.5 py-2.5 rounded-2xl theme-panel border text-xs sm:text-sm font-bold text-amber-100 text-center shadow";
+        noticeEl.textContent = statusNotice;
+        chatBox.appendChild(noticeEl);
+      }
+
+      if (!messages.length) {
+        const emptyEl = document.createElement("div");
+        emptyEl.className = "h-full min-h-[200px] flex flex-col items-center justify-center text-center px-6 py-8 space-y-2 opacity-95";
+        const titleEl = document.createElement("p");
+        titleEl.className = "text-base sm:text-lg font-bold text-white";
+        titleEl.textContent = t.emptyTitle;
+        const descEl = document.createElement("p");
+        descEl.className = "text-xs sm:text-sm font-bold text-white/85 max-w-md";
+        descEl.textContent = t.emptyDesc;
+        emptyEl.appendChild(titleEl);
+        emptyEl.appendChild(descEl);
+        chatBox.appendChild(emptyEl);
+        return;
+      }
+
+      messages.forEach((msg, index) => {
+        const isMe = msg.sender === "me";
+        const row = document.createElement("div");
+        row.className = `flex ${isMe ? "justify-end" : "justify-start"}`;
+
+        const bubble = document.createElement("div");
+        bubble.className = `max-w-[85%] sm:max-w-[75%] rounded-2xl px-4 py-2.5 border theme-bubble-border shadow space-y-1.5 ${
+          isMe ? "bubble-me-ocean" : "bubble-partner-ocean"
+        }`;
+
+        if (msg.original) {
+          const origEl = document.createElement("p");
+          origEl.className = `${cfg.originalClass} font-bold text-white/90 whitespace-pre-wrap break-words`;
+          origEl.textContent = msg.original;
+          bubble.appendChild(origEl);
+        }
+
+        const transRow = document.createElement("div");
+        transRow.className = "flex items-start justify-between gap-2";
+
+        const transEl = document.createElement("p");
+        transEl.className = `${cfg.translatedClass} font-bold text-white whitespace-pre-wrap break-words flex-1`;
+        transEl.textContent = msg.translated || "";
+        transRow.appendChild(transEl);
+
+        if (msg.canSpeak && msg.speakLang && msg.translated) {
+          const speakBtn = document.createElement("button");
+          speakBtn.type = "button";
+          speakBtn.setAttribute("data-speak-index", String(index));
+          speakBtn.title = "ฟังเสียงอ่าน";
+          speakBtn.ariaLabel = "ฟังเสียงอ่าน";
+          speakBtn.className = "p-1.5 rounded-xl theme-control border text-white shrink-0 cursor-pointer";
+          speakBtn.innerHTML = `<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" /></svg>`;
+          transRow.appendChild(speakBtn);
+        }
+
+        bubble.appendChild(transRow);
+        row.appendChild(bubble);
+        chatBox.appendChild(row);
+      });
+
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    // อัปเดตวันที่และเวลาปัจจุบันในส่วนหัวของแอป SMILE
+    function updateSmileDateTime() {
+      const el = document.getElementById("smileDateTime");
+      if (!el) return;
+      const now = new Date();
+      const locale = uiLang === "th" ? "th-TH" : uiLang;
+      try {
+        el.textContent = now.toLocaleString(locale, {
+          day: "2-digit",
+          month: "2-digit",
+          year: "numeric",
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit"
+        });
+      } catch (_) {
+        el.textContent = now.toLocaleString();
+      }
+    }
+
     applyAppIcons();
     applyThemeUI();
     applyFontSizeUI();
+    applyUiLanguage();
     updateModeUI();
     updateSmileDateTime();
     setInterval(updateSmileDateTime, 1000);
