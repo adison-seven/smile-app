@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#082f49" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="SMILE" />
@@ -48,6 +48,10 @@
     body, button, input, textarea, p, span, div, h1, select, option {
       color: #FFFFFF;
       font-weight: 700;
+    }
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
     }
     .theme-outer {
       background-color: var(--bg-outer);
@@ -97,23 +101,41 @@
       box-shadow: 0 0 0 9999px rgba(8, 47, 73, 0.35);
       pointer-events: none;
     }
+    @media (max-height: 520px) and (orientation: landscape) {
+      #homeScreenOverlay {
+        padding: 0.5rem;
+        justify-content: flex-start;
+        overflow-y: auto;
+      }
+      #homeScreenOverlay > div {
+        padding: 0.875rem 1rem;
+        gap: 0.625rem;
+      }
+      #homeScreenOverlay .space-y-6 > :not([hidden]) ~ :not([hidden]) {
+        margin-top: 0.5rem;
+      }
+      #homeBrandIcon {
+        width: 3.25rem;
+        height: 3.25rem;
+      }
+    }
   </style>
 </head>
 <body class="theme-outer text-white font-bold">
-  <div class="min-h-screen w-full flex flex-col items-center justify-center p-0 sm:p-4">
-    <div class="w-full max-w-2xl h-[100dvh] sm:h-[85vh] chat-gradient-surface sm:rounded-2xl border-2 flex flex-col overflow-hidden relative">
+  <div class="min-h-[100dvh] w-full flex flex-col items-center justify-center p-0 sm:p-4 overflow-x-hidden">
+    <div class="w-full max-w-2xl h-[100dvh] min-h-[100dvh] sm:h-[85vh] sm:min-h-0 chat-gradient-surface sm:rounded-2xl border-0 sm:border-2 flex flex-col overflow-hidden relative">
 
       <!-- หน้าแรก (เลือกโหมด: 1. แปลภาษา 2. สนทนาส่วนตัว) -->
       <div
         id="homeScreenOverlay"
-        class="fixed sm:absolute inset-0 z-50 chat-gradient-surface flex flex-col items-center justify-center p-6 text-center"
+        class="fixed sm:absolute inset-0 z-50 chat-gradient-surface flex flex-col items-center justify-center p-4 sm:p-6 text-center overflow-y-auto"
       >
-        <div class="w-full max-w-sm p-6 rounded-3xl theme-panel border-2 shadow-2xl space-y-6">
-          <div class="flex flex-col items-center gap-3">
+        <div class="w-full max-w-sm p-5 sm:p-6 my-auto rounded-3xl theme-panel border-2 shadow-2xl space-y-5 sm:space-y-6">
+          <div class="flex flex-col items-center gap-2.5 sm:gap-3">
             <img
               id="homeBrandIcon"
               alt="ไอคอนแอป SMILE"
-              class="w-20 h-20 rounded-2xl bg-white p-2 border-2 border-white/90 object-contain shadow-lg"
+              class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-white p-2 border-2 border-white/90 object-contain shadow-lg"
             />
             <div>
               <h1 class="text-2xl sm:text-3xl font-bold text-white tracking-wide">SMILE</h1>
@@ -158,13 +180,21 @@
               </svg>
               <span id="homePrivateChatBtnLabel">2. สนทนาส่วนตัว</span>
             </button>
+            <button
+              id="homeLiveChatBtn"
+              type="button"
+              class="w-full py-3 px-4 rounded-2xl bg-cyan-600 hover:bg-cyan-500 border-2 border-cyan-200 text-sm sm:text-base font-bold text-white shadow-lg flex items-center justify-center gap-2 cursor-pointer transition-transform active:scale-95"
+            >
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-300 animate-pulse"></span>
+              <span id="homeLiveChatBtnLabel">3. สนทนาสด (Live Chat)</span>
+            </button>
           </div>
         </div>
       </div>
 
       <!-- ส่วนหัวแบบง่าย -->
-      <header class="px-4 py-3 header-footer-ocean border-b flex items-center justify-between gap-2 relative">
-        <div class="flex items-center gap-2.5">
+      <header class="px-3 sm:px-4 py-2.5 sm:py-3 header-footer-ocean border-b flex items-center justify-between gap-2 relative shrink-0">
+        <div class="flex items-center gap-2 sm:gap-2.5 min-w-0">
           <button
             id="backToHomeBtn"
             type="button"
@@ -270,15 +300,31 @@
               id="clearBtn"
               type="button"
               class="w-full px-3 py-2 rounded-xl bg-rose-700 hover:bg-rose-600 border border-rose-200 text-xs sm:text-sm font-bold text-white text-center cursor-pointer"
-            >
-              ล้างแชท
-            </button>
-          </div>
-        </div>
-      </header>
-
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <select
+            id="partnerLangSelect"
+            aria-label="เลือกภาษาคู่สนทนา"
+            class="max-w-[115px] sm:max-w-none px-2 sm:px-2.5 py-1.5 rounded-xl theme-control border text-xs sm:text-sm font-bold text-white focus:outline-none focus:border-white cursor-pointer"
+          >
+<!-- ... existing ... -->
       <!-- กล่องข้อความแชท -->
-      <main id="chatBox" class="flex-1 overflow-y-auto p-3 sm:p-4 space-y-3 relative transition-all"></main>
+      <div
+        id="liveChatStatusBar"
+        class="px-3 sm:px-4 py-1.5 bg-slate-950/55 border-b border-white/20 flex items-center justify-between gap-2 text-xs sm:text-sm font-bold shrink-0"
+      >
+        <div class="flex items-center gap-2 min-w-0">
+          <span id="liveChatDot" class="w-2.5 h-2.5 rounded-full bg-amber-300 shrink-0"></span>
+          <span id="liveChatStatusText" class="truncate text-white">โหมดสนทนาสด: ยังไม่ได้เข้าห้อง</span>
+        </div>
+        <button
+          id="quickJoinLiveBtn"
+          type="button"
+          class="px-2.5 py-1 rounded-lg bg-cyan-600 hover:bg-cyan-500 border border-cyan-200 text-xs font-bold text-white shrink-0 cursor-pointer"
+        >
+          เข้าห้องสนทนาสด
+        </button>
+      </div>
+      <main id="chatBox" class="flex-1 min-h-0 overflow-y-auto overflow-x-hidden p-3 sm:p-4 space-y-3 relative transition-all"></main>
 
       <!-- แถบแจ้งเตือนเมื่อลากไฟล์หรือข้อความมาวางบนหน้าจอ -->
       <div
@@ -296,9 +342,9 @@
       <!-- หน้าต่างวางข่าวหรือไฟล์ข่าวเพื่อแปล -->
       <div
         id="newsModal"
-        class="hidden fixed inset-0 z-40 bg-black/70 flex items-center justify-center p-4"
+        class="hidden fixed inset-0 z-40 bg-black/70 flex items-center justify-center p-3 sm:p-4 overflow-y-auto"
       >
-        <div class="w-full max-w-lg rounded-2xl theme-menu border-2 p-4 space-y-3 shadow-2xl">
+        <div class="w-full max-w-lg max-h-[90dvh] overflow-y-auto my-auto rounded-2xl theme-menu border-2 p-4 space-y-3 shadow-2xl">
           <div class="flex items-center justify-between gap-2">
             <h2 class="text-base sm:text-lg font-bold text-white">แปลข่าว / ลากวาง</h2>
             <button
@@ -341,9 +387,9 @@
       <!-- หน้าต่างสำหรับโหมดกล่องครอบข้อความ (วางข้อความ/จับภาพหน้าจอแล้วครอบกรอบ) -->
       <div
         id="captureBoxModal"
-        class="hidden fixed inset-0 z-40 bg-black/75 flex items-center justify-center p-3 sm:p-4"
+        class="hidden fixed inset-0 z-40 bg-black/75 flex items-center justify-center p-3 sm:p-4 overflow-y-auto"
       >
-        <div class="w-full max-w-2xl rounded-2xl theme-menu border-2 p-4 space-y-3 shadow-2xl">
+        <div class="w-full max-w-2xl max-h-[92dvh] overflow-y-auto my-auto rounded-2xl theme-menu border-2 p-4 space-y-3 shadow-2xl">
           <div class="flex items-center justify-between gap-2">
             <h2 class="text-base sm:text-lg font-bold text-white">กล่องครอบข้อความเพื่อแปล</h2>
             <button
@@ -437,9 +483,9 @@
       <!-- หน้าต่างแชทส่วนตัว (สร้าง/เข้าห้องด้วยรหัสห้อง) -->
       <div
         id="privateChatModal"
-        class="hidden fixed inset-0 z-40 bg-black/75 flex items-center justify-center p-4"
+        class="hidden fixed inset-0 z-40 bg-black/75 flex items-center justify-center p-3 sm:p-4 overflow-y-auto"
       >
-        <div class="w-full max-w-md rounded-2xl theme-menu border-2 p-4 space-y-4 shadow-2xl">
+        <div class="w-full max-w-md max-h-[90dvh] overflow-y-auto my-auto rounded-2xl theme-menu border-2 p-4 space-y-4 shadow-2xl">
           <div class="flex items-center justify-between gap-2">
             <h2 class="text-base sm:text-lg font-bold text-white">แชทส่วนตัว</h2>
             <button
@@ -496,8 +542,8 @@
       </div>
 
       <!-- แถบควบคุมด้านล่าง -->
-      <footer class="p-3 header-footer-ocean border-t space-y-2">
-        <div class="flex items-center justify-between gap-2 flex-wrap">
+      <footer class="p-2.5 sm:p-3 header-footer-ocean border-t space-y-2 shrink-0">
+        <div class="flex items-center justify-between gap-1.5 sm:gap-2 flex-wrap">
           <button
             id="toggleModeBtn"
             type="button"
@@ -860,11 +906,47 @@
     let isSending = false;
     let statusNotice = "";
     let activePrivateRoom = "";
+    let lastSeenRoomMsgCount = 0;
+    let hasInitializedRoomSnapshot = false;
+    let notificationAudioCtx = null;
+
+    // เล่นเสียงแจ้งเตือนสั้น ๆ ด้วย Web Audio API เมื่อมีข้อความใหม่จากคู่สนทนา
+    function playChatNotificationSound() {
+      try {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return;
+        if (!notificationAudioCtx) {
+          notificationAudioCtx = new AudioContextClass();
+        }
+        if (notificationAudioCtx.state === "suspended") {
+          notificationAudioCtx.resume().catch(() => {});
+        }
+        const now = notificationAudioCtx.currentTime;
+        const osc = notificationAudioCtx.createOscillator();
+        const gain = notificationAudioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(880, now);
+        osc.frequency.exponentialRampToValueAtTime(1174.66, now + 0.09);
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(0.14, now + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.24);
+
+        osc.connect(gain);
+        gain.connect(notificationAudioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.25);
+      } catch (_) {}
+    }
 
     const homeScreenOverlay = document.getElementById("homeScreenOverlay");
     const homePartnerLangSelect = document.getElementById("homePartnerLangSelect");
     const homeTranslateBtn = document.getElementById("homeTranslateBtn");
     const homePrivateChatBtn = document.getElementById("homePrivateChatBtn");
+    const homeLiveChatBtn = document.getElementById("homeLiveChatBtn");
+    const liveChatStatusText = document.getElementById("liveChatStatusText");
+    const liveChatDot = document.getElementById("liveChatDot");
+    const quickJoinLiveBtn = document.getElementById("quickJoinLiveBtn");
     const backToHomeBtn = document.getElementById("backToHomeBtn");
     const partnerLangSelect = document.getElementById("partnerLangSelect");
     const settingsBtn = document.getElementById("settingsBtn");
@@ -1454,6 +1536,18 @@
       });
     }
 
+    if (homeLiveChatBtn) {
+      homeLiveChatBtn.addEventListener("click", () => {
+        applyHomeModeVisibility("private");
+        hideHomeScreen();
+        openPrivateChatModal();
+      });
+    }
+
+    if (quickJoinLiveBtn) {
+      quickJoinLiveBtn.addEventListener("click", openPrivateChatModal);
+    }
+
     if (backToHomeBtn) {
       backToHomeBtn.addEventListener("click", showHomeScreen);
     }
@@ -1798,6 +1892,17 @@
     }
 
     function updatePrivateChatButtonUI() {
+      if (liveChatStatusText && liveChatDot && quickJoinLiveBtn) {
+        if (activePrivateRoom) {
+          liveChatDot.className = "w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse shrink-0";
+          liveChatStatusText.textContent = `สนทนาสดห้อง: ${activePrivateRoom}`;
+          quickJoinLiveBtn.textContent = "เปลี่ยนห้อง";
+        } else {
+          liveChatDot.className = "w-2.5 h-2.5 rounded-full bg-amber-300 shrink-0";
+          liveChatStatusText.textContent = "โหมดสนทนาสด: ยังไม่ได้เข้าห้อง";
+          quickJoinLiveBtn.textContent = "เข้าห้องสนทนาสด";
+        }
+      }
       if (!privateChatBtn) return;
       if (activePrivateRoom) {
         privateChatBtn.textContent = `แชทส่วนตัว: ${activePrivateRoom}`;
@@ -1840,17 +1945,28 @@
         }
         activePrivateRoom = code;
         messages = [];
+        lastSeenRoomMsgCount = 0;
+        hasInitializedRoomSnapshot = false;
         statusNotice = `เข้าสู่ห้องแชทส่วนตัว: ${activePrivateRoom} (ส่งรหัสนี้ให้เพื่อนกรอกเพื่อคุยข้ามเครื่องได้ทันที)`;
         if (window.smileRealtime && window.smileRealtime.isReady()) {
           window.smileRealtime.subscribeRoom(activePrivateRoom, (roomMsgs) => {
             const myUid = window.smileRealtime.getUserId();
-            messages = roomMsgs.map((m) => ({
+            const mapped = roomMsgs.map((m) => ({
               sender: m.senderUid === myUid ? "me" : "partner",
               original: m.original || "",
               translated: m.translated || "",
               speakLang: m.speakLang || null,
               canSpeak: Boolean(m.canSpeak)
             }));
+            if (hasInitializedRoomSnapshot && mapped.length > lastSeenRoomMsgCount) {
+              const newest = mapped[mapped.length - 1];
+              if (newest && newest.sender === "partner") {
+                playChatNotificationSound();
+              }
+            }
+            hasInitializedRoomSnapshot = true;
+            lastSeenRoomMsgCount = mapped.length;
+            messages = mapped;
             renderChat();
           });
         }
@@ -1865,6 +1981,8 @@
           window.smileRealtime.unsubscribeRoom();
         }
         activePrivateRoom = "";
+        lastSeenRoomMsgCount = 0;
+        hasInitializedRoomSnapshot = false;
         messages = [];
         statusNotice = "ออกจากห้องแชทส่วนตัวแล้ว";
         updatePrivateChatButtonUI();
@@ -2152,6 +2270,7 @@
     applyFontSizeUI();
     applyUiLanguage();
     updateModeUI();
+    updatePrivateChatButtonUI();
     updateSmileDateTime();
     setInterval(updateSmileDateTime, 1000);
     renderChat();
