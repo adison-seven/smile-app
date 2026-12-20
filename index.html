@@ -125,7 +125,7 @@
   <div class="min-h-[100dvh] w-full flex flex-col items-center justify-center p-0 sm:p-4 overflow-x-hidden">
     <div class="w-full max-w-2xl h-[100dvh] min-h-[100dvh] sm:h-[85vh] sm:min-h-0 chat-gradient-surface sm:rounded-2xl border-0 sm:border-2 flex flex-col overflow-hidden relative">
 
-      <!-- หน้าแรก (เลือกโหมด: 1. แปลภาษา 2. สนทนาส่วนตัว) -->
+      <!-- หน้าแรก (เลือกโหมด: 1. แปลภาษา 2. สนทนาส่วนตัว 3. สนทนาสด) -->
       <div
         id="homeScreenOverlay"
         class="fixed sm:absolute inset-0 z-50 chat-gradient-surface flex flex-col items-center justify-center p-4 sm:p-6 text-center overflow-y-auto"
@@ -218,11 +218,11 @@
             <span id="smileDateTime" class="text-[11px] sm:text-xs font-bold text-white/90"></span>
           </div>
         </div>
-        <div class="flex items-center gap-2">
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
           <select
             id="partnerLangSelect"
             aria-label="เลือกภาษาคู่สนทนา"
-            class="px-2.5 py-1.5 rounded-xl theme-control border text-xs sm:text-sm font-bold text-white focus:outline-none focus:border-white cursor-pointer"
+            class="max-w-[115px] sm:max-w-none px-2 sm:px-2.5 py-1.5 rounded-xl theme-control border text-xs sm:text-sm font-bold text-white focus:outline-none focus:border-white cursor-pointer"
           >
             <option value="en" selected>ภาษาอังกฤษ</option>
             <option value="ja">ภาษาญี่ปุ่น</option>
@@ -300,14 +300,14 @@
               id="clearBtn"
               type="button"
               class="w-full px-3 py-2 rounded-xl bg-rose-700 hover:bg-rose-600 border border-rose-200 text-xs sm:text-sm font-bold text-white text-center cursor-pointer"
-        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-          <select
-            id="partnerLangSelect"
-            aria-label="เลือกภาษาคู่สนทนา"
-            class="max-w-[115px] sm:max-w-none px-2 sm:px-2.5 py-1.5 rounded-xl theme-control border text-xs sm:text-sm font-bold text-white focus:outline-none focus:border-white cursor-pointer"
-          >
-<!-- ... existing ... -->
-      <!-- กล่องข้อความแชท -->
+            >
+              ล้างแชท
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- แถบสถานะสนทนาสด + กล่องข้อความแชท -->
       <div
         id="liveChatStatusBar"
         class="px-3 sm:px-4 py-1.5 bg-slate-950/55 border-b border-white/20 flex items-center justify-between gap-2 text-xs sm:text-sm font-bold shrink-0"
@@ -429,7 +429,6 @@
             </div>
           </div>
 
-          <!-- พื้นที่สำหรับลากกล่องครอบข้อความบนรูปภาพ -->
           <div
             id="imageCropStage"
             class="hidden relative w-full max-h-[42vh] overflow-hidden rounded-2xl border-2 border-sky-300 bg-slate-950 select-none flex items-center justify-center"
@@ -450,7 +449,6 @@
             </div>
           </div>
 
-          <!-- กล่องข้อความที่สามารถวางข้อความหรือแก้ไขข้อความที่ครอบได้ก่อนแปล -->
           <textarea
             id="captureBoxTextArea"
             rows="4"
@@ -736,24 +734,16 @@
       const dataUrl = `data:image/svg+xml;utf8,${encodedSvg}`;
 
       const brandImg = document.getElementById("smileBrandIcon");
-      if (brandImg) {
-        brandImg.src = dataUrl;
-      }
+      if (brandImg) brandImg.src = dataUrl;
 
       const homeBrandImg = document.getElementById("homeBrandIcon");
-      if (homeBrandImg) {
-        homeBrandImg.src = dataUrl;
-      }
+      if (homeBrandImg) homeBrandImg.src = dataUrl;
 
       const faviconLink = document.getElementById("faviconLink");
-      if (faviconLink) {
-        faviconLink.href = dataUrl;
-      }
+      if (faviconLink) faviconLink.href = dataUrl;
 
       const appleTouchIconLink = document.getElementById("appleTouchIconLink");
-      if (appleTouchIconLink) {
-        appleTouchIconLink.href = dataUrl;
-      }
+      if (appleTouchIconLink) appleTouchIconLink.href = dataUrl;
 
       const manifestLink = document.getElementById("manifestLink");
       if (manifestLink) {
@@ -910,7 +900,6 @@
     let hasInitializedRoomSnapshot = false;
     let notificationAudioCtx = null;
 
-    // เล่นเสียงแจ้งเตือนสั้น ๆ ด้วย Web Audio API เมื่อมีข้อความใหม่จากคู่สนทนา
     function playChatNotificationSound() {
       try {
         const AudioContextClass = window.AudioContext || window.webkitAudioContext;
@@ -944,6 +933,7 @@
     const homeTranslateBtn = document.getElementById("homeTranslateBtn");
     const homePrivateChatBtn = document.getElementById("homePrivateChatBtn");
     const homeLiveChatBtn = document.getElementById("homeLiveChatBtn");
+    const globalDropOverlay = document.getElementById("globalDropOverlay");
     const liveChatStatusText = document.getElementById("liveChatStatusText");
     const liveChatDot = document.getElementById("liveChatDot");
     const quickJoinLiveBtn = document.getElementById("quickJoinLiveBtn");
@@ -991,10 +981,265 @@
     const joinPrivateRoomBtn = document.getElementById("joinPrivateRoomBtn");
     const privateRoomStatus = document.getElementById("privateRoomStatus");
 
-    // คืนค่าข้อมูลภาษาคู่สนทนาปัจจุบันจาก LANG_CONFIG พร้อมค่าสำรองเป็นภาษาอังกฤษ
     function getLangInfo() {
       return LANG_CONFIG[partnerLang] || LANG_CONFIG.en;
     }
+
+    function speakText(text, langCode) {
+      if (!text || !("speechSynthesis" in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = langCode || "en-US";
+        utter.rate = 0.96;
+        window.speechSynthesis.speak(utter);
+      } catch (_) {}
+    }
+
+    async function translateWithGemini(text, dir) {
+      if (!GEMINI_API_KEY) return null;
+      const langInfo = getLangInfo();
+      const targetLabel = dir === "th-to-foreign" ? langInfo.englishName : "Thai";
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(GEMINI_MODEL)}:generateContent?key=${encodeURIComponent(GEMINI_API_KEY)}`;
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [
+            {
+              parts: [
+                {
+                  text: `Translate the following text accurately into ${targetLabel}. Return ONLY the translated text with no extra notes or quotes:\n\n${text}`
+                }
+              ]
+            }
+          ]
+        })
+      });
+      if (!res.ok) throw new Error(`GEMINI_HTTP_${res.status}`);
+      const data = await res.json();
+      const out = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+      return out ? String(out).trim() : null;
+    }
+
+    async function translateWithMyMemory(text, sourceLang, targetLang) {
+      const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=${encodeURIComponent(sourceLang)}|${encodeURIComponent(targetLang)}`;
+      const res = await fetch(url);
+      if (!res.ok) throw new Error(`MM_HTTP_${res.status}`);
+      const data = await res.json();
+      const translated = data?.responseData?.translatedText;
+      if (!translated || /MYMEMORY WARNING/i.test(translated)) {
+        throw new Error("MM_LIMIT");
+      }
+      return String(translated).trim();
+    }
+
+    async function translateWithGoogleFree(text, sourceLang, targetLang) {
+      const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=${encodeURIComponent(sourceLang)}&tl=${encodeURIComponent(targetLang)}&dt=t&q=${encodeURIComponent(text)}`;
+      const res = await fetch(url);
+      if (!res.ok) throw new Error(`GT_HTTP_${res.status}`);
+      const data = await res.json();
+      if (!Array.isArray(data) || !Array.isArray(data[0])) {
+        throw new Error("GT_FORMAT");
+      }
+      const joined = data[0].map((part) => (Array.isArray(part) ? part[0] || "" : "")).join("").trim();
+      if (!joined) throw new Error("GT_EMPTY");
+      return joined;
+    }
+
+    function normalizeGoogleLang(code) {
+      if (code === "zh-TW") return "zh-TW";
+      if (code === "zh") return "zh-CN";
+      return code;
+    }
+
+    async function translateChunk(text, dir) {
+      const sourceLang = dir === "th-to-foreign" ? "th" : normalizeGoogleLang(partnerLang);
+      const targetLang = dir === "th-to-foreign" ? normalizeGoogleLang(partnerLang) : "th";
+
+      if (GEMINI_API_KEY) {
+        try {
+          const gemRes = await translateWithGemini(text, dir);
+          if (gemRes) return gemRes;
+        } catch (_) {}
+      }
+
+      try {
+        return await translateWithGoogleFree(text, sourceLang, targetLang);
+      } catch (_) {}
+
+      try {
+        return await translateWithMyMemory(text, sourceLang, targetLang);
+      } catch (_) {}
+
+      return "ไม่สามารถแปลภาษาได้ในขณะนี้ กรุณาตรวจสอบการเชื่อมต่ออินเทอร์เน็ตหรือลองใหม่อีกครั้ง";
+    }
+
+    function splitTextForTranslation(text, maxLen = 1400) {
+      const clean = String(text || "").trim();
+      if (clean.length <= maxLen) return [clean];
+      const paragraphs = clean.split(/\n+/);
+      const chunks = [];
+      let current = "";
+      for (const p of paragraphs) {
+        if ((current + "\n" + p).trim().length <= maxLen) {
+          current = current ? `${current}\n${p}` : p;
+        } else {
+          if (current) chunks.push(current);
+          if (p.length <= maxLen) {
+            current = p;
+          } else {
+            for (let i = 0; i < p.length; i += maxLen) {
+              chunks.push(p.slice(i, i + maxLen));
+            }
+            current = "";
+          }
+        }
+      }
+      if (current) chunks.push(current);
+      return chunks;
+    }
+
+    async function translateText(text, dir) {
+      const chunks = splitTextForTranslation(text);
+      const translatedChunks = [];
+      for (const chunk of chunks) {
+        translatedChunks.push(await translateChunk(chunk, dir));
+      }
+      return translatedChunks.join("\n");
+    }
+
+    async function handleSend(rawText) {
+      const text = String(rawText || "").trim();
+      if (!text || isSending) return;
+
+      isSending = true;
+      statusNotice = "";
+      if (chatInput) chatInput.value = "";
+
+      const currentDir = direction;
+      const langInfo = getLangInfo();
+      const canSpeak = currentDir === "th-to-foreign";
+      const speakLang = canSpeak ? langInfo.voiceLang : null;
+      const sender = currentDir === "th-to-foreign" ? "me" : "partner";
+
+      let localMsgIdx = -1;
+      if (!activePrivateRoom || !window.smileRealtime || !window.smileRealtime.isReady()) {
+        messages.push({
+          sender,
+          original: text,
+          translated: "กำลังแปล...",
+          speakLang,
+          canSpeak
+        });
+        localMsgIdx = messages.length - 1;
+        renderChat();
+      } else {
+        statusNotice = "กำลังแปลและส่งข้อความไปยังห้องสนทนาสด...";
+        renderChat();
+      }
+
+      try {
+        const translated = await translateText(text, currentDir);
+        if (activePrivateRoom && window.smileRealtime && window.smileRealtime.isReady()) {
+          await window.smileRealtime.sendMessage(activePrivateRoom, {
+            original: text,
+            translated,
+            speakLang,
+            canSpeak,
+            direction: currentDir,
+            partnerLang
+          });
+          statusNotice = "";
+        } else if (localMsgIdx >= 0 && messages[localMsgIdx]) {
+          messages[localMsgIdx].translated = translated;
+        }
+      } catch (_) {
+        if (localMsgIdx >= 0 && messages[localMsgIdx]) {
+          messages[localMsgIdx].translated = "เกิดข้อผิดพลาดในการแปลภาษา";
+        } else {
+          statusNotice = "เกิดข้อผิดพลาดในการส่งข้อความ";
+        }
+      } finally {
+        isSending = false;
+        renderChat();
+      }
+    }
+
+    function hasDroppableContent(e) {
+      const dt = e && e.dataTransfer;
+      if (!dt) return false;
+      if (dt.files && dt.files.length > 0) return true;
+      const types = Array.from(dt.types || []);
+      return types.includes("Files") || types.includes("text/plain") || types.includes("text/uri-list");
+    }
+
+    function showDropOverlay() {
+      if (globalDropOverlay) globalDropOverlay.classList.remove("hidden");
+    }
+
+    function hideDropOverlay() {
+      if (globalDropOverlay) globalDropOverlay.classList.add("hidden");
+    }
+
+    function stripHtmlToText(html) {
+      const doc = new DOMParser().parseFromString(String(html || ""), "text/html");
+      return (doc.body && doc.body.textContent ? doc.body.textContent : "").replace(/\s+/g, " ").trim();
+    }
+
+    async function readDroppedOrSelectedNewsFile(file) {
+      if (!file) return "";
+      const raw = await file.text();
+      if (/\.html?$/i.test(file.name || "") || file.type === "text/html") {
+        return stripHtmlToText(raw);
+      }
+      return raw.trim();
+    }
+
+    async function handleDropDataTransfer(dt) {
+      if (!dt) return;
+      const files = Array.from(dt.files || []);
+      if (files.length > 0) {
+        const first = files[0];
+        if (first.type && first.type.startsWith("image/")) {
+          await handleImageTranslate(first);
+          return;
+        }
+        const extracted = await readDroppedOrSelectedNewsFile(first);
+        if (extracted) {
+          await handleSend(extracted);
+          return;
+        }
+      }
+      const uriText = (dt.getData("text/uri-list") || "").trim();
+      const plainText = (dt.getData("text/plain") || "").trim();
+      const textToTranslate = plainText || uriText;
+      if (textToTranslate) {
+        await handleSend(textToTranslate);
+      }
+    }
+
+    let dragCounter = 0;
+    window.addEventListener("dragenter", (e) => {
+      if (!hasDroppableContent(e)) return;
+      e.preventDefault();
+      dragCounter += 1;
+      showDropOverlay();
+      if (chatBox) chatBox.classList.add("ring-4", "ring-white/80");
+    });
+
+    window.addEventListener("dragover", (e) => {
+      if (!hasDroppableContent(e)) return;
+      e.preventDefault();
+    });
+
+    window.addEventListener("dragleave", () => {
+      dragCounter = Math.max(0, dragCounter - 1);
+      if (dragCounter === 0) {
+        hideDropOverlay();
+        if (chatBox) chatBox.classList.remove("ring-4", "ring-white/80");
+      }
+    });
 
     const UI_TEXTS = {
       th: {
@@ -1002,6 +1247,7 @@
         homeUiLangLabel: "ภาษาเมนูแอป / App Language",
         homeTranslateBtn: "1. แปลภาษา",
         homePrivateChatBtn: "2. สนทนาส่วนตัว",
+        homeLiveChatBtn: "3. สนทนาสด (Live Chat)",
         privateChatBtn: "แชทส่วนตัว",
         newsModalBtn: "แปลข่าว / ลากวาง",
         boxBtn: "กล่องครอบข้อความ",
@@ -1029,6 +1275,7 @@
         homeUiLangLabel: "App Language",
         homeTranslateBtn: "1. Translate",
         homePrivateChatBtn: "2. Private Chat",
+        homeLiveChatBtn: "3. Live Chat",
         privateChatBtn: "Private Chat",
         newsModalBtn: "News / Drag & Drop",
         boxBtn: "Text Box Capture",
@@ -1056,6 +1303,7 @@
         homeUiLangLabel: "アプリの表示言語",
         homeTranslateBtn: "1. 翻訳",
         homePrivateChatBtn: "2. プライベートチャット",
+        homeLiveChatBtn: "3. ライブチャット",
         privateChatBtn: "チャット",
         newsModalBtn: "ニュース / ドラッグ",
         boxBtn: "範囲選択翻訳",
@@ -1083,6 +1331,7 @@
         homeUiLangLabel: "앱 언어",
         homeTranslateBtn: "1. 번역",
         homePrivateChatBtn: "2. 비공개 채팅",
+        homeLiveChatBtn: "3. 라이브 채팅",
         privateChatBtn: "비공개 채팅",
         newsModalBtn: "뉴스 / 드래그",
         boxBtn: "영역 번역",
@@ -1110,6 +1359,7 @@
         homeUiLangLabel: "应用语言",
         homeTranslateBtn: "1. 翻译",
         homePrivateChatBtn: "2. 私密聊天",
+        homeLiveChatBtn: "3. 实时聊天",
         privateChatBtn: "私密聊天",
         newsModalBtn: "新闻 / 拖放",
         boxBtn: "框选翻译",
@@ -1144,6 +1394,8 @@
       if (homeTranslateBtnLabel) homeTranslateBtnLabel.textContent = t.homeTranslateBtn;
       const homePrivateChatBtnLabel = document.getElementById("homePrivateChatBtnLabel");
       if (homePrivateChatBtnLabel) homePrivateChatBtnLabel.textContent = t.homePrivateChatBtn;
+      const homeLiveChatBtnLabel = document.getElementById("homeLiveChatBtnLabel");
+      if (homeLiveChatBtnLabel) homeLiveChatBtnLabel.textContent = t.homeLiveChatBtn;
       if (openNewsModalBtn) openNewsModalBtn.textContent = t.newsModalBtn;
       if (boxTranslateModeBtn && !isScreenBoxSelecting) boxTranslateModeBtn.textContent = t.boxBtn;
       const sendBtnEl = document.getElementById("sendBtn");
@@ -1172,35 +1424,11 @@
     function getOcrLangCode(dir) {
       if (dir === "th-to-foreign") return "tha";
       const map = {
-        en: "eng",
-        ja: "jpn",
-        ko: "kor",
-        zh: "chi_sim",
-        "zh-TW": "chi_tra",
-        vi: "vie",
-        id: "ind",
-        ms: "msa",
-        hi: "hin",
-        ar: "ara",
-        ru: "rus",
-        de: "deu",
-        fr: "fra",
-        es: "spa",
-        pt: "por",
-        it: "ita",
-        nl: "nld",
-        tr: "tur",
-        pl: "pol",
-        sv: "swe",
-        da: "dan",
-        fi: "fin",
-        no: "nor",
-        el: "ell",
-        he: "heb",
-        tl: "tgl",
-        km: "khm",
-        lo: "lao",
-        my: "mya"
+        en: "eng", ja: "jpn", ko: "kor", zh: "chi_sim", "zh-TW": "chi_tra",
+        vi: "vie", id: "ind", ms: "msa", hi: "hin", ar: "ara", ru: "rus",
+        de: "deu", fr: "fra", es: "spa", pt: "por", it: "ita", nl: "nld",
+        tr: "tur", pl: "pol", sv: "swe", da: "dan", fi: "fin", no: "nor",
+        el: "ell", he: "heb", tl: "tgl", km: "khm", lo: "lao", my: "mya"
       };
       return map[partnerLang] || "eng";
     }
@@ -1285,7 +1513,7 @@
         } catch (_) {}
       }
       messages = [];
-      chatInput.value = "";
+      if (chatInput) chatInput.value = "";
       renderChat();
     }
 
@@ -1293,9 +1521,7 @@
       if (settingsMenu && !settingsMenu.classList.contains("hidden")) {
         settingsMenu.classList.add("hidden");
       }
-      if (settingsBtn) {
-        settingsBtn.setAttribute("aria-expanded", "false");
-      }
+      if (settingsBtn) settingsBtn.setAttribute("aria-expanded", "false");
     }
 
     function toggleSettingsMenu() {
@@ -1317,23 +1543,16 @@
     }
 
     if (settingsMenu) {
-      settingsMenu.addEventListener("click", (e) => {
-        e.stopPropagation();
-      });
+      settingsMenu.addEventListener("click", (e) => e.stopPropagation());
     }
 
-    document.addEventListener("click", () => {
-      closeSettingsMenu();
-    });
+    document.addEventListener("click", () => closeSettingsMenu());
 
     partnerLangSelect.addEventListener("change", (e) => {
       closeSettingsMenu();
       partnerLang = e.target.value;
-      if (homePartnerLangSelect) {
-        homePartnerLangSelect.value = partnerLang;
-      }
       updateModeUI();
-      chatInput.focus();
+      if (chatInput) chatInput.focus();
     });
 
     fontSizeBtn.addEventListener("click", () => {
@@ -1342,7 +1561,7 @@
       fontSizeLevel = order[nextIdx];
       applyFontSizeUI();
       renderChat();
-      chatInput.focus();
+      if (chatInput) chatInput.focus();
     });
 
     if (themeChoices) {
@@ -1361,7 +1580,7 @@
       closeSettingsMenu();
       direction = direction === "th-to-foreign" ? "foreign-to-th" : "th-to-foreign";
       updateModeUI();
-      chatInput.focus();
+      if (chatInput) chatInput.focus();
     });
 
     chatForm.addEventListener("submit", (e) => {
@@ -1414,12 +1633,8 @@
       if (newsModal) newsModal.classList.add("hidden");
     }
 
-    if (openNewsModalBtn) {
-      openNewsModalBtn.addEventListener("click", () => openNewsModal());
-    }
-    if (closeNewsModalBtn) {
-      closeNewsModalBtn.addEventListener("click", closeNewsModal);
-    }
+    if (openNewsModalBtn) openNewsModalBtn.addEventListener("click", () => openNewsModal());
+    if (closeNewsModalBtn) closeNewsModalBtn.addEventListener("click", closeNewsModal);
     if (newsModal) {
       newsModal.addEventListener("click", (e) => {
         if (e.target === newsModal) closeNewsModal();
@@ -1445,7 +1660,6 @@
       });
     }
 
-    // ระบบโหมดกล่องครอบข้อความ: รองรับทั้งการครอบข้อความที่ไฮไลต์/พิมพ์ในหน้าจอ และครอบกรอบบนรูปภาพ/แคปหน้าจอ
     let isScreenBoxSelecting = false;
     let screenBoxStart = null;
     let isImageCropping = false;
@@ -1460,11 +1674,8 @@
         if (initialText) {
           captureBoxTextArea.value = initialText;
         } else if (!captureBoxTextArea.value.trim()) {
-          // ดึงข้อความที่ผู้ใช้กำลังเลือกไว้บนหน้าเว็บมาใส่ให้อัตโนมัติหากมี
           const selectedStr = window.getSelection ? String(window.getSelection().toString() || "").trim() : "";
-          if (selectedStr) {
-            captureBoxTextArea.value = selectedStr;
-          }
+          if (selectedStr) captureBoxTextArea.value = selectedStr;
         }
         captureBoxTextArea.focus();
       }
@@ -1472,16 +1683,12 @@
 
     function closeCaptureBoxModal() {
       isImageCropping = false;
-      if (captureBoxModal) {
-        captureBoxModal.classList.add("hidden");
-      }
+      if (captureBoxModal) captureBoxModal.classList.add("hidden");
     }
 
     function setScreenBoxMode(enabled) {
       isScreenBoxSelecting = Boolean(enabled);
-      if (selectionBox && !isScreenBoxSelecting) {
-        selectionBox.classList.add("hidden");
-      }
+      if (selectionBox && !isScreenBoxSelecting) selectionBox.classList.add("hidden");
       if (boxTranslateModeBtn) {
         const t = UI_TEXTS[uiLang] || UI_TEXTS.th;
         boxTranslateModeBtn.textContent = isScreenBoxSelecting ? "ยกเลิกครอบกรอบ" : t.boxBtn;
@@ -1489,20 +1696,14 @@
     }
 
     function hideHomeScreen() {
-      if (homeScreenOverlay) {
-        homeScreenOverlay.classList.add("hidden");
-      }
+      if (homeScreenOverlay) homeScreenOverlay.classList.add("hidden");
     }
 
     function showHomeScreen() {
       closeSettingsMenu();
       setScreenBoxMode(false);
-      if (homePartnerLangSelect) {
-        homePartnerLangSelect.value = uiLang;
-      }
-      if (homeScreenOverlay) {
-        homeScreenOverlay.classList.remove("hidden");
-      }
+      if (homePartnerLangSelect) homePartnerLangSelect.value = uiLang;
+      if (homeScreenOverlay) homeScreenOverlay.classList.remove("hidden");
     }
 
     function applyHomeModeVisibility(mode) {
@@ -1544,32 +1745,19 @@
       });
     }
 
-    if (quickJoinLiveBtn) {
-      quickJoinLiveBtn.addEventListener("click", openPrivateChatModal);
-    }
-
-    if (backToHomeBtn) {
-      backToHomeBtn.addEventListener("click", showHomeScreen);
-    }
+    if (quickJoinLiveBtn) quickJoinLiveBtn.addEventListener("click", openPrivateChatModal);
+    if (backToHomeBtn) backToHomeBtn.addEventListener("click", showHomeScreen);
 
     function updateModeUI() {
       const langInfo = getLangInfo();
       const t = UI_TEXTS[uiLang] || UI_TEXTS.th;
       const targetName = uiLang === "th" ? langInfo.label : langInfo.englishName;
       if (direction === "th-to-foreign") {
-        if (toggleModeBtn) {
-          toggleModeBtn.textContent = `${t.switchModePrefix} ${t.thaiName} → ${targetName}`;
-        }
-        if (chatInput) {
-          chatInput.placeholder = t.inputPlaceholderThToForeign.replace("{lang}", targetName);
-        }
+        if (toggleModeBtn) toggleModeBtn.textContent = `${t.switchModePrefix} ${t.thaiName} → ${targetName}`;
+        if (chatInput) chatInput.placeholder = t.inputPlaceholderThToForeign.replace("{lang}", targetName);
       } else {
-        if (toggleModeBtn) {
-          toggleModeBtn.textContent = `${t.switchModePrefix} ${targetName} → ${t.thaiName}`;
-        }
-        if (chatInput) {
-          chatInput.placeholder = t.inputPlaceholderForeignToTh.replace("{lang}", targetName);
-        }
+        if (toggleModeBtn) toggleModeBtn.textContent = `${t.switchModePrefix} ${targetName} → ${t.thaiName}`;
+        if (chatInput) chatInput.placeholder = t.inputPlaceholderForeignToTh.replace("{lang}", targetName);
       }
     }
 
@@ -1580,9 +1768,7 @@
           if (!node || !node.nodeValue || !node.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
           const parentEl = node.parentElement;
           if (!parentEl) return NodeFilter.FILTER_REJECT;
-          if (parentEl.closest("#selectionBox, #globalDropOverlay, script, style")) {
-            return NodeFilter.FILTER_REJECT;
-          }
+          if (parentEl.closest("#selectionBox, #globalDropOverlay, script, style")) return NodeFilter.FILTER_REJECT;
           return NodeFilter.FILTER_ACCEPT;
         }
       });
@@ -1596,22 +1782,14 @@
         for (let i = 0; i < clientRects.length; i += 1) {
           const r = clientRects[i];
           if (r.width <= 0 || r.height <= 0) continue;
-          const overlaps =
-            r.left < rect.right &&
-            r.right > rect.left &&
-            r.top < rect.bottom &&
-            r.bottom > rect.top;
-          if (overlaps) {
+          if (r.left < rect.right && r.right > rect.left && r.top < rect.bottom && r.bottom > rect.top) {
             intersects = true;
             break;
           }
         }
-        if (intersects) {
-          collected.push(currentNode.nodeValue.trim());
-        }
+        if (intersects) collected.push(currentNode.nodeValue.trim());
         currentNode = walker.nextNode();
       }
-
       return collected.join(" ").replace(/\s+/g, " ").trim();
     }
 
@@ -1649,19 +1827,9 @@
     }
 
     if (boxTranslateModeBtn) {
-      boxTranslateModeBtn.addEventListener("click", () => {
-        if (isScreenBoxSelecting) {
-          setScreenBoxMode(false);
-        } else {
-          setScreenBoxMode(true);
-        }
-      });
+      boxTranslateModeBtn.addEventListener("click", () => setScreenBoxMode(!isScreenBoxSelecting));
     }
-
-    if (closeCaptureBoxModalBtn) {
-      closeCaptureBoxModalBtn.addEventListener("click", closeCaptureBoxModal);
-    }
-
+    if (closeCaptureBoxModalBtn) closeCaptureBoxModalBtn.addEventListener("click", closeCaptureBoxModal);
     if (captureBoxModal) {
       captureBoxModal.addEventListener("click", (e) => {
         if (e.target === captureBoxModal) closeCaptureBoxModal();
@@ -1669,9 +1837,7 @@
     }
 
     if (pickCaptureImageBtn && captureSourceImageInput) {
-      pickCaptureImageBtn.addEventListener("click", () => {
-        captureSourceImageInput.click();
-      });
+      pickCaptureImageBtn.addEventListener("click", () => captureSourceImageInput.click());
       captureSourceImageInput.addEventListener("change", (e) => {
         const file = e.target.files && e.target.files[0];
         captureSourceImageInput.value = "";
@@ -1717,14 +1883,10 @@
         const stageRect = imageCropStage.getBoundingClientRect();
         const currX = Math.max(0, Math.min(stageRect.width, e.clientX - stageRect.left));
         const currY = Math.max(0, Math.min(stageRect.height, e.clientY - stageRect.top));
-        const left = Math.min(imageCropStart.x, currX);
-        const top = Math.min(imageCropStart.y, currY);
-        const width = Math.abs(currX - imageCropStart.x);
-        const height = Math.abs(currY - imageCropStart.y);
-        cropOverlayRect.style.left = `${left}px`;
-        cropOverlayRect.style.top = `${top}px`;
-        cropOverlayRect.style.width = `${width}px`;
-        cropOverlayRect.style.height = `${height}px`;
+        cropOverlayRect.style.left = `${Math.min(imageCropStart.x, currX)}px`;
+        cropOverlayRect.style.top = `${Math.min(imageCropStart.y, currY)}px`;
+        cropOverlayRect.style.width = `${Math.abs(currX - imageCropStart.x)}px`;
+        cropOverlayRect.style.height = `${Math.abs(currY - imageCropStart.y)}px`;
       });
 
       window.addEventListener("pointerup", async (e) => {
@@ -1739,9 +1901,7 @@
         const right = Math.max(imageCropStart.x, currX) + stageRect.left;
         const bottom = Math.max(imageCropStart.y, currY) + stageRect.top;
         imageCropStart = null;
-
-        if (right - left < 12 || bottom - top < 12) return;
-        if (imgRect.width <= 0 || imgRect.height <= 0) return;
+        if (right - left < 12 || bottom - top < 12 || imgRect.width <= 0 || imgRect.height <= 0) return;
 
         const normX = Math.max(0, Math.min(1, (left - imgRect.left) / imgRect.width));
         const normY = Math.max(0, Math.min(1, (top - imgRect.top) / imgRect.height));
@@ -1753,13 +1913,9 @@
           const resp = await fetch(cropTargetImage.src);
           const srcBlob = await resp.blob();
           const croppedBlob = await cropImageFileToBlob(srcBlob, activeCropRect);
-          if (captureBoxTextArea) {
-            captureBoxTextArea.value = "กำลังอ่านข้อความจากกรอบที่ครอบ...";
-          }
+          if (captureBoxTextArea) captureBoxTextArea.value = "กำลังอ่านข้อความจากกรอบที่ครอบ...";
           const extracted = await extractTextFromImage(croppedBlob, direction);
-          if (captureBoxTextArea) {
-            captureBoxTextArea.value = extracted || "";
-          }
+          if (captureBoxTextArea) captureBoxTextArea.value = extracted || "";
           if (extracted) {
             closeCaptureBoxModal();
             await handleSend(extracted);
@@ -1807,14 +1963,10 @@
 
     window.addEventListener("pointermove", (e) => {
       if (!isScreenBoxSelecting || !screenBoxStart || !selectionBox) return;
-      const left = Math.min(screenBoxStart.x, e.clientX);
-      const top = Math.min(screenBoxStart.y, e.clientY);
-      const width = Math.abs(e.clientX - screenBoxStart.x);
-      const height = Math.abs(e.clientY - screenBoxStart.y);
-      selectionBox.style.left = `${left}px`;
-      selectionBox.style.top = `${top}px`;
-      selectionBox.style.width = `${width}px`;
-      selectionBox.style.height = `${height}px`;
+      selectionBox.style.left = `${Math.min(screenBoxStart.x, e.clientX)}px`;
+      selectionBox.style.top = `${Math.min(screenBoxStart.y, e.clientY)}px`;
+      selectionBox.style.width = `${Math.abs(e.clientX - screenBoxStart.x)}px`;
+      selectionBox.style.height = `${Math.abs(e.clientY - screenBoxStart.y)}px`;
     });
 
     window.addEventListener("pointerup", async (e) => {
@@ -1825,28 +1977,20 @@
       const bottom = Math.max(screenBoxStart.y, e.clientY);
       screenBoxStart = null;
       setScreenBoxMode(false);
-
       if (right - left < 10 || bottom - top < 10) {
         openCaptureBoxModal();
         return;
       }
-
       const boxedText = collectTextInsideRect({ left, top, right, bottom });
-      if (boxedText) {
-        await handleSend(boxedText);
-      } else {
-        openCaptureBoxModal();
-      }
+      if (boxedText) await handleSend(boxedText);
+      else openCaptureBoxModal();
     });
 
     window.addEventListener("drop", async (e) => {
       if (!hasDroppableContent(e)) return;
       e.preventDefault();
       hideDropOverlay();
-      if (chatBox) {
-        chatBox.classList.remove("ring-4", "ring-white/80");
-      }
-      // หากวางลงในช่องพิมพ์ข่าวโดยตรง ให้ไปใส่ในช่องข่าวแทนการส่งทันที
+      if (chatBox) chatBox.classList.remove("ring-4", "ring-white/80");
       if (newsTextArea && e.target === newsTextArea) {
         const files = e.dataTransfer && e.dataTransfer.files;
         if (files && files.length > 0) {
@@ -1915,12 +2059,8 @@
       }
     }
 
-    if (privateChatBtn) {
-      privateChatBtn.addEventListener("click", openPrivateChatModal);
-    }
-    if (closePrivateChatModalBtn) {
-      closePrivateChatModalBtn.addEventListener("click", closePrivateChatModal);
-    }
+    if (privateChatBtn) privateChatBtn.addEventListener("click", openPrivateChatModal);
+    if (closePrivateChatModalBtn) closePrivateChatModalBtn.addEventListener("click", closePrivateChatModal);
     if (privateChatModal) {
       privateChatModal.addEventListener("click", (e) => {
         if (e.target === privateChatModal) closePrivateChatModal();
@@ -1928,8 +2068,7 @@
     }
     if (createRandomRoomBtn && privateRoomInput) {
       createRandomRoomBtn.addEventListener("click", () => {
-        const randomCode = `SMILE-${Math.floor(1000 + Math.random() * 9000)}`;
-        privateRoomInput.value = randomCode;
+        privateRoomInput.value = `SMILE-${Math.floor(1000 + Math.random() * 9000)}`;
         privateRoomInput.focus();
       });
     }
@@ -1960,9 +2099,7 @@
             }));
             if (hasInitializedRoomSnapshot && mapped.length > lastSeenRoomMsgCount) {
               const newest = mapped[mapped.length - 1];
-              if (newest && newest.sender === "partner") {
-                playChatNotificationSound();
-              }
+              if (newest && newest.sender === "partner") playChatNotificationSound();
             }
             hasInitializedRoomSnapshot = true;
             lastSeenRoomMsgCount = mapped.length;
@@ -1977,9 +2114,7 @@
     }
     if (leavePrivateRoomBtn) {
       leavePrivateRoomBtn.addEventListener("click", () => {
-        if (window.smileRealtime) {
-          window.smileRealtime.unsubscribeRoom();
-        }
+        if (window.smileRealtime) window.smileRealtime.unsubscribeRoom();
         activePrivateRoom = "";
         lastSeenRoomMsgCount = 0;
         hasInitializedRoomSnapshot = false;
@@ -1996,183 +2131,44 @@
     window.addEventListener("beforeunload", clearAllData);
 
     const THEME_PALETTES = {
-      ocean: {
-        name: "ฟ้าน้ำทะเล",
-        vars: {
-          "--bg-outer": "#082f49",
-          "--surface-start": "#075985",
-          "--surface-mid": "#0284c7",
-          "--surface-end": "#38bdf8",
-          "--bar-start": "#0c4a6e",
-          "--bar-end": "#0369a1",
-          "--panel-bg": "rgba(7, 89, 133, 0.88)",
-          "--input-bg": "#082f49",
-          "--control-bg": "#075985",
-          "--control-hover": "#0369a1",
-          "--border-main": "#7dd3fc",
-          "--bubble-me-start": "#0369a1",
-          "--bubble-me-end": "#0284c7",
-          "--bubble-partner-start": "#0e7490",
-          "--bubble-partner-end": "#06b6d4",
-          "--menu-bg": "rgba(8, 47, 73, 0.97)"
-        }
-      },
-      emerald: {
-        name: "มรกต",
-        vars: {
-          "--bg-outer": "#022c22",
-          "--surface-start": "#065f46",
-          "--surface-mid": "#059669",
-          "--surface-end": "#34d399",
-          "--bar-start": "#064e3b",
-          "--bar-end": "#047857",
-          "--panel-bg": "rgba(6, 95, 70, 0.88)",
-          "--input-bg": "#022c22",
-          "--control-bg": "#065f46",
-          "--control-hover": "#047857",
-          "--border-main": "#6ee7b7",
-          "--bubble-me-start": "#047857",
-          "--bubble-me-end": "#059669",
-          "--bubble-partner-start": "#0f766e",
-          "--bubble-partner-end": "#14b8a6",
-          "--menu-bg": "rgba(2, 44, 34, 0.97)"
-        }
-      },
-      violet: {
-        name: "ม่วงคราม",
-        vars: {
-          "--bg-outer": "#2e1065",
-          "--surface-start": "#5b21b6",
-          "--surface-mid": "#7c3aed",
-          "--surface-end": "#a78bfa",
-          "--bar-start": "#4c1d95",
-          "--bar-end": "#6d28d9",
-          "--panel-bg": "rgba(91, 33, 182, 0.88)",
-          "--input-bg": "#2e1065",
-          "--control-bg": "#5b21b6",
-          "--control-hover": "#6d28d9",
-          "--border-main": "#c4b5fd",
-          "--bubble-me-start": "#6d28d9",
-          "--bubble-me-end": "#7c3aed",
-          "--bubble-partner-start": "#4338ca",
-          "--bubble-partner-end": "#6366f1",
-          "--menu-bg": "rgba(46, 16, 101, 0.97)"
-        }
-      },
-      sunset: {
-        name: "ตะวันตกดิน",
-        vars: {
-          "--bg-outer": "#431407",
-          "--surface-start": "#9a3412",
-          "--surface-mid": "#ea580c",
-          "--surface-end": "#fb923c",
-          "--bar-start": "#7c2d12",
-          "--bar-end": "#c2410c",
-          "--panel-bg": "rgba(154, 52, 18, 0.88)",
-          "--input-bg": "#431407",
-          "--control-bg": "#9a3412",
-          "--control-hover": "#c2410c",
-          "--border-main": "#fdba74",
-          "--bubble-me-start": "#c2410c",
-          "--bubble-me-end": "#ea580c",
-          "--bubble-partner-start": "#b45309",
-          "--bubble-partner-end": "#f59e0b",
-          "--menu-bg": "rgba(67, 20, 7, 0.97)"
-        }
-      },
-      berry: {
-        name: "เบอร์รี่",
-        vars: {
-          "--bg-outer": "#500724",
-          "--surface-start": "#9d174d",
-          "--surface-mid": "#db2777",
-          "--surface-end": "#f472b6",
-          "--bar-start": "#831843",
-          "--bar-end": "#be185d",
-          "--panel-bg": "rgba(157, 23, 77, 0.88)",
-          "--input-bg": "#500724",
-          "--control-bg": "#9d174d",
-          "--control-hover": "#be185d",
-          "--border-main": "#f9a8d4",
-          "--bubble-me-start": "#be185d",
-          "--bubble-me-end": "#db2777",
-          "--bubble-partner-start": "#a21caf",
-          "--bubble-partner-end": "#d946ef",
-          "--menu-bg": "rgba(80, 7, 36, 0.97)"
-        }
-      },
-      midnight: {
-        name: "เทาดำ",
-        vars: {
-          "--bg-outer": "#0f172a",
-          "--surface-start": "#1e293b",
-          "--surface-mid": "#334155",
-          "--surface-end": "#475569",
-          "--bar-start": "#0f172a",
-          "--bar-end": "#1e293b",
-          "--panel-bg": "rgba(30, 41, 59, 0.9)",
-          "--input-bg": "#0f172a",
-          "--control-bg": "#1e293b",
-          "--control-hover": "#334155",
-          "--border-main": "#94a3b8",
-          "--bubble-me-start": "#334155",
-          "--bubble-me-end": "#475569",
-          "--bubble-partner-start": "#1e293b",
-          "--bubble-partner-end": "#334155",
-          "--menu-bg": "rgba(15, 23, 42, 0.97)"
-        }
-      }
+      ocean: { name: "ฟ้าน้ำทะเล", vars: { "--bg-outer": "#082f49", "--surface-start": "#075985", "--surface-mid": "#0284c7", "--surface-end": "#38bdf8", "--bar-start": "#0c4a6e", "--bar-end": "#0369a1", "--panel-bg": "rgba(7, 89, 133, 0.88)", "--input-bg": "#082f49", "--control-bg": "#075985", "--control-hover": "#0369a1", "--border-main": "#7dd3fc", "--bubble-me-start": "#0369a1", "--bubble-me-end": "#0284c7", "--bubble-partner-start": "#0e7490", "--bubble-partner-end": "#06b6d4", "--menu-bg": "rgba(8, 47, 73, 0.97)" } },
+      emerald: { name: "มรกต", vars: { "--bg-outer": "#022c22", "--surface-start": "#065f46", "--surface-mid": "#059669", "--surface-end": "#34d399", "--bar-start": "#064e3b", "--bar-end": "#047857", "--panel-bg": "rgba(6, 95, 70, 0.88)", "--input-bg": "#022c22", "--control-bg": "#065f46", "--control-hover": "#047857", "--border-main": "#6ee7b7", "--bubble-me-start": "#047857", "--bubble-me-end": "#059669", "--bubble-partner-start": "#0f766e", "--bubble-partner-end": "#14b8a6", "--menu-bg": "rgba(2, 44, 34, 0.97)" } },
+      violet: { name: "ม่วงคราม", vars: { "--bg-outer": "#2e1065", "--surface-start": "#5b21b6", "--surface-mid": "#7c3aed", "--surface-end": "#a78bfa", "--bar-start": "#4c1d95", "--bar-end": "#6d28d9", "--panel-bg": "rgba(91, 33, 182, 0.88)", "--input-bg": "#2e1065", "--control-bg": "#5b21b6", "--control-hover": "#6d28d9", "--border-main": "#c4b5fd", "--bubble-me-start": "#6d28d9", "--bubble-me-end": "#7c3aed", "--bubble-partner-start": "#4338ca", "--bubble-partner-end": "#6366f1", "--menu-bg": "rgba(46, 16, 101, 0.97)" } },
+      sunset: { name: "ตะวันตกดิน", vars: { "--bg-outer": "#431407", "--surface-start": "#9a3412", "--surface-mid": "#ea580c", "--surface-end": "#fb923c", "--bar-start": "#7c2d12", "--bar-end": "#c2410c", "--panel-bg": "rgba(154, 52, 18, 0.88)", "--input-bg": "#431407", "--control-bg": "#9a3412", "--control-hover": "#c2410c", "--border-main": "#fdba74", "--bubble-me-start": "#c2410c", "--bubble-me-end": "#ea580c", "--bubble-partner-start": "#b45309", "--bubble-partner-end": "#f59e0b", "--menu-bg": "rgba(67, 20, 7, 0.97)" } },
+      berry: { name: "เบอร์รี่", vars: { "--bg-outer": "#500724", "--surface-start": "#9d174d", "--surface-mid": "#db2777", "--surface-end": "#f472b6", "--bar-start": "#831843", "--bar-end": "#be185d", "--panel-bg": "rgba(157, 23, 77, 0.88)", "--input-bg": "#500724", "--control-bg": "#9d174d", "--control-hover": "#be185d", "--border-main": "#f9a8d4", "--bubble-me-start": "#be185d", "--bubble-me-end": "#db2777", "--bubble-partner-start": "#a21caf", "--bubble-partner-end": "#d946ef", "--menu-bg": "rgba(80, 7, 36, 0.97)" } },
+      midnight: { name: "เทาดำ", vars: { "--bg-outer": "#0f172a", "--surface-start": "#1e293b", "--surface-mid": "#334155", "--surface-end": "#475569", "--bar-start": "#0f172a", "--bar-end": "#1e293b", "--panel-bg": "rgba(30, 41, 59, 0.9)", "--input-bg": "#0f172a", "--control-bg": "#1e293b", "--control-hover": "#334155", "--border-main": "#94a3b8", "--bubble-me-start": "#334155", "--bubble-me-end": "#475569", "--bubble-partner-start": "#1e293b", "--bubble-partner-end": "#334155", "--menu-bg": "rgba(15, 23, 42, 0.97)" } }
     };
 
     function applyThemeUI() {
       const palette = THEME_PALETTES[currentThemeId] || THEME_PALETTES.ocean;
       const root = document.documentElement;
       if (root && palette && palette.vars) {
-        Object.entries(palette.vars).forEach(([key, value]) => {
-          root.style.setProperty(key, value);
-        });
+        Object.entries(palette.vars).forEach(([key, value]) => root.style.setProperty(key, value));
       }
       const themeNameLabelEl = document.getElementById("themeNameLabel");
-      if (themeNameLabelEl) {
-        themeNameLabelEl.textContent = palette.name;
-      }
+      if (themeNameLabelEl) themeNameLabelEl.textContent = palette.name;
       const themeMeta = document.querySelector('meta[name="theme-color"]');
-      if (themeMeta && palette.vars["--bg-outer"]) {
-        themeMeta.setAttribute("content", palette.vars["--bg-outer"]);
-      }
+      if (themeMeta && palette.vars["--bg-outer"]) themeMeta.setAttribute("content", palette.vars["--bg-outer"]);
     }
 
-    // คืนค่า config ขนาดตัวอักษรตามระดับที่เลือก
     function getFontConfig() {
-      if (fontSizeLevel === "md") {
-        return { label: "ก ปกติ", originalClass: "text-xs sm:text-sm", translatedClass: "text-sm sm:text-base" };
-      }
-      if (fontSizeLevel === "xl") {
-        return { label: "ก++ ใหญ่มาก", originalClass: "text-base sm:text-lg", translatedClass: "text-lg sm:text-xl" };
-      }
+      if (fontSizeLevel === "md") return { label: "ก ปกติ", originalClass: "text-xs sm:text-sm", translatedClass: "text-sm sm:text-base" };
+      if (fontSizeLevel === "xl") return { label: "ก++ ใหญ่มาก", originalClass: "text-base sm:text-lg", translatedClass: "text-lg sm:text-xl" };
       return { label: "ก+ ใหญ่", originalClass: "text-sm sm:text-base", translatedClass: "text-base sm:text-lg" };
     }
 
-    // อัปเดตป้ายขนาดตัวอักษรและคลาสของช่องพิมพ์ให้สอดคล้องกับระดับปัจจุบัน
     function applyFontSizeUI() {
       const cfg = getFontConfig();
       const fontSizeValueEl = document.getElementById("fontSizeValue");
-      if (fontSizeValueEl) {
-        fontSizeValueEl.textContent = cfg.label;
-      }
+      if (fontSizeValueEl) fontSizeValueEl.textContent = cfg.label;
       if (chatInput) {
         chatInput.classList.remove("text-sm", "text-base", "text-lg", "sm:text-base", "sm:text-lg", "sm:text-xl");
-        if (fontSizeLevel === "md") {
-          chatInput.classList.add("text-sm", "sm:text-base");
-        } else if (fontSizeLevel === "xl") {
-          chatInput.classList.add("text-lg", "sm:text-xl");
-        } else {
-          chatInput.classList.add("text-base", "sm:text-lg");
-        }
+        if (fontSizeLevel === "md") chatInput.classList.add("text-sm", "sm:text-base");
+        else if (fontSizeLevel === "xl") chatInput.classList.add("text-lg", "sm:text-xl");
+        else chatInput.classList.add("text-base", "sm:text-lg");
       }
     }
 
-    // แสดงรายการข้อความแชท สถานะแจ้งเตือน และข้อความแนะนำเมื่อยังไม่มีข้อความ
     function renderChat() {
       if (!chatBox) return;
       const cfg = getFontConfig();
@@ -2207,9 +2203,7 @@
         row.className = `flex ${isMe ? "justify-end" : "justify-start"}`;
 
         const bubble = document.createElement("div");
-        bubble.className = `max-w-[85%] sm:max-w-[75%] rounded-2xl px-4 py-2.5 border theme-bubble-border shadow space-y-1.5 ${
-          isMe ? "bubble-me-ocean" : "bubble-partner-ocean"
-        }`;
+        bubble.className = `max-w-[85%] sm:max-w-[75%] rounded-2xl px-4 py-2.5 border theme-bubble-border shadow space-y-1.5 ${isMe ? "bubble-me-ocean" : "bubble-partner-ocean"}`;
 
         if (msg.original) {
           const origEl = document.createElement("p");
@@ -2245,7 +2239,6 @@
       chatBox.scrollTop = chatBox.scrollHeight;
     }
 
-    // อัปเดตวันที่และเวลาปัจจุบันในส่วนหัวของแอป SMILE
     function updateSmileDateTime() {
       const el = document.getElementById("smileDateTime");
       if (!el) return;
@@ -2253,12 +2246,8 @@
       const locale = uiLang === "th" ? "th-TH" : uiLang;
       try {
         el.textContent = now.toLocaleString(locale, {
-          day: "2-digit",
-          month: "2-digit",
-          year: "numeric",
-          hour: "2-digit",
-          minute: "2-digit",
-          second: "2-digit"
+          day: "2-digit", month: "2-digit", year: "numeric",
+          hour: "2-digit", minute: "2-digit", second: "2-digit"
         });
       } catch (_) {
         el.textContent = now.toLocaleString();
